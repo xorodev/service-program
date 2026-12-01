@@ -19,7 +19,8 @@
     const resetButton = document.getElementById('btn-reset');
     const controls = new Map();
 
-    function renderHint({ input, hint }) {
+    function renderHint(control) {
+        const { input, hint } = control;
         const length = valueLength(sanitizeValue(input.value));
         const tooShort = length < MIN_VALUE_LENGTH;
         const invalid = tooShort && length > 0;
@@ -30,6 +31,10 @@
         input.setAttribute('aria-invalid', String(invalid));
         input.classList.toggle('border-red-500', invalid);
         input.classList.toggle('border-slate-700', !invalid);
+        const current = sanitizeValue(input.value);
+        control.presets.forEach(({ button, preset }) => {
+            button.setAttribute('aria-pressed', String(current === preset));
+        });
     }
 
     function createMoveButton(direction, field, onMove) {
@@ -43,11 +48,47 @@
         return button;
     }
 
+    function createPresets(field, control, onValueChange) {
+        const wrap = document.createElement('div');
+        wrap.className = 'preset-wrap';
+
+        const inner = document.createElement('div');
+        inner.className = 'preset-inner';
+
+        const list = document.createElement('div');
+        list.className = 'preset-list';
+        list.setAttribute('role', 'group');
+        list.setAttribute('aria-label', `Opciones rápidas para ${field.label}`);
+
+        control.presets = field.presets.map(preset => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'preset-btn';
+            button.textContent = preset;
+            button.setAttribute('aria-pressed', 'false');
+            button.addEventListener('mousedown', event => event.preventDefault());
+            button.addEventListener('click', () => {
+                const selected = sanitizeValue(control.input.value) === preset;
+                control.input.value = selected ? '' : preset;
+                renderHint(control);
+                onValueChange(field.id, control.input.value);
+                if (window.matchMedia('(pointer: coarse)').matches) control.input.blur();
+            });
+            list.append(button);
+            return { button, preset };
+        });
+
+        inner.append(list);
+        wrap.append(inner);
+        return wrap;
+    }
+
     function createField(field, onValueChange, onMove) {
         const inputId = `field-${field.id}`;
         const hintId = `hint-${field.id}`;
 
         const wrapper = document.createElement('div');
+        wrapper.className = 'editor-field';
 
         const header = document.createElement('div');
         header.className = 'flex items-center justify-between gap-2 mb-1';
@@ -79,13 +120,16 @@
         const hint = document.createElement('p');
         hint.id = hintId;
 
-        const control = { wrapper, input, hint, up, down };
+        const control = { wrapper, input, hint, up, down, presets: [] };
         input.addEventListener('input', () => {
             renderHint(control);
             onValueChange(field.id, input.value);
         });
 
-        wrapper.append(header, input, hint);
+        const body = document.createElement('div');
+        body.className = 'field-body';
+        body.append(input, createPresets(field, control, onValueChange), hint);
+        wrapper.append(header, body);
         controls.set(field.id, control);
         renderHint(control);
         return wrapper;

@@ -115,6 +115,78 @@ button:not(:disabled):active {
     transform: scale(0.96);
 }
 
+.preset-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 200ms ease, visibility 0s linear 200ms;
+}
+
+.field-body:focus-within .preset-wrap {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 200ms ease, visibility 0s;
+}
+
+@media (hover: hover) {
+    .field-body:hover .preset-wrap {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition: grid-template-rows 200ms ease, visibility 0s;
+    }
+}
+
+.preset-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.preset-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 3px 4px;
+}
+
+.preset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 1px solid #475569;
+    border-radius: 999px;
+    background-color: #1e293b;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.preset-btn:hover {
+    background-color: #334155;
+    color: #f1f5f9;
+}
+
+.preset-btn:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 1px;
+}
+
+.preset-btn[aria-pressed="true"] {
+    background-color: rgba(212, 175, 55, 0.18);
+    border-color: #d4af37;
+    color: #f3e5ab;
+}
+
+.preset-btn[aria-pressed="true"]::before {
+    content: "\2713";
+    margin-right: 6px;
+    font-size: 11px;
+}
+
 @keyframes order-flash {
     from {
         border-color: #d4af37;
