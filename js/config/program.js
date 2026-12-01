@@ -46,7 +46,7 @@
         }
     ];
 
-    const SORTED_FIELDS = FIELDS.map(field => Object.freeze(field)).sort((a, b) => a.label.localeCompare(b.label, 'es'));
+    const PROGRAM_FIELDS = FIELDS.map(field => Object.freeze(field));
 
     ServiceProgram.programConfig = Object.freeze({
         STORAGE_KEY: 'service-program:v2',
@@ -57,9 +57,9 @@
             quote: 'Gracias por su participación en los privilegios del Señor.',
             blessing: '¡Él les use con poder! 🙏'
         }),
-        FIELDS: Object.freeze(SORTED_FIELDS),
-        FIELD_BY_ID: Object.freeze(Object.fromEntries(SORTED_FIELDS.map(field => [field.id, field]))),
-        DEFAULT_ORDER: Object.freeze(SORTED_FIELDS.map(field => field.id))
+        FIELDS: Object.freeze(PROGRAM_FIELDS),
+        FIELD_BY_ID: Object.freeze(Object.fromEntries(PROGRAM_FIELDS.map(field => [field.id, field]))),
+        DEFAULT_ORDER: Object.freeze(PROGRAM_FIELDS.map(field => field.id))
     });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
