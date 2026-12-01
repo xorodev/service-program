@@ -1,12 +1,12 @@
 (() => {
     'use strict';
 
-    const { FIELDS, FOOTER } = ServiceProgram.programConfig;
+    const { FIELD_BY_ID, FOOTER } = ServiceProgram.programConfig;
     const { displayValue } = ServiceProgram.textUtils;
     const { formatLongDate } = ServiceProgram.dateUtils;
 
     function build(snapshot) {
-        const lines = FIELDS.map(field => `• ${field.label}: ${displayValue(snapshot.values[field.id])}`);
+        const lines = snapshot.order.map(id => `• ${FIELD_BY_ID[id].label}: ${displayValue(snapshot.values[id])}`);
         return [
             `Programa: ${formatLongDate(snapshot.date)}.`,
             ...lines,
