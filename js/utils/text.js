@@ -2,18 +2,22 @@
     'use strict';
 
     const { MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT } = ServiceProgram.programConfig;
-    const INVISIBLE_CHARACTERS = /[\p{Cc}\p{Cf}]/gu;
+    const DISALLOWED_CHARACTERS = /[^\p{L}\p{M}.,\s]/gu;
 
     function valueLength(value) {
         return Array.from(value).length;
     }
 
+    function stripDisallowed(raw) {
+        return String(raw).replace(DISALLOWED_CHARACTERS, '');
+    }
+
+    function filterTyping(raw) {
+        return stripDisallowed(raw).replace(/\s+/g, ' ').replace(/^ /, '');
+    }
+
     function sanitizeValue(raw) {
-        const cleaned = String(raw)
-            .replace(/\s+/g, ' ')
-            .replace(INVISIBLE_CHARACTERS, '')
-            .trim();
-        return Array.from(cleaned).slice(0, MAX_VALUE_LENGTH).join('').trim();
+        return Array.from(filterTyping(raw).trim()).slice(0, MAX_VALUE_LENGTH).join('').trim();
     }
 
     function isValidValue(value) {
@@ -24,6 +28,6 @@
         return isValidValue(value) ? value : PLACEHOLDER_TEXT;
     }
 
-    ServiceProgram.textUtils = Object.freeze({ valueLength, sanitizeValue, isValidValue, displayValue });
+    ServiceProgram.textUtils = Object.freeze({ valueLength, stripDisallowed, filterTyping, sanitizeValue, isValidValue, displayValue });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
