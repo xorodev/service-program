@@ -6,6 +6,7 @@
     const { formatLongDate } = ServiceProgram.dateUtils;
 
     const valueElements = new Map();
+    const rowElements = new Map();
 
     function createRow(field) {
         const row = document.createElement('div');
@@ -28,6 +29,7 @@
         labelGroup.append(iconBox, label);
         row.append(labelGroup, value);
         valueElements.set(field.id, value);
+        rowElements.set(field.id, row);
         return row;
     }
 
@@ -39,8 +41,13 @@
         document.getElementById('program-date-text').textContent = `${formatLongDate(iso)}.`;
     }
 
+    function renderOrder(order) {
+        document.getElementById('participations').append(...order.map(id => rowElements.get(id)));
+    }
+
     function render(snapshot) {
         renderDate(snapshot.date);
+        renderOrder(snapshot.order);
         FIELDS.forEach(field => renderValue(field.id, snapshot.values[field.id]));
     }
 
@@ -51,6 +58,6 @@
         render(snapshot);
     }
 
-    ServiceProgram.programView = Object.freeze({ init, render, renderValue, renderDate });
+    ServiceProgram.programView = Object.freeze({ init, render, renderValue, renderDate, renderOrder });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
