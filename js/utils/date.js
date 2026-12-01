@@ -7,6 +7,8 @@
     const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
     const SATURDAY = 6;
     const DAYS_PER_WEEK = 7;
+    const CUTOFF_HOUR = 23;
+    const CUTOFF_MINUTE = 59;
 
     function parseIsoDate(iso) {
         const match = ISO_DATE_PATTERN.exec(iso);
@@ -35,13 +37,25 @@
         return `${year}-${month}-${day}`;
     }
 
+    function getEffectiveToday(now = new Date()) {
+        const afterCutoff = now.getHours() * 60 + now.getMinutes() >= CUTOFF_HOUR * 60 + CUTOFF_MINUTE;
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (afterCutoff ? 1 : 0));
+    }
+
     function getNextSaturdayIso(now = new Date()) {
-        const daysUntilSaturday = (SATURDAY - now.getDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-        return toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSaturday));
+        const today = getEffectiveToday(now);
+        const daysUntilSaturday = (SATURDAY - today.getDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+        return toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysUntilSaturday));
     }
 
     function isPastDate(iso, now = new Date()) {
-        return iso < toIsoDate(now);
+        return iso < toIsoDate(getEffectiveToday(now));
+    }
+
+    function msUntilNextCutoff(now = new Date()) {
+        const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), CUTOFF_HOUR, CUTOFF_MINUTE, 0, 0);
+        if (cutoff <= now) cutoff.setDate(cutoff.getDate() + 1);
+        return cutoff.getTime() - now.getTime();
     }
 
     function formatLongDate(iso) {
@@ -54,6 +68,6 @@
         return `Programa_${date.getDate()}_${MONTH_ABBREVIATIONS[date.getMonth()]}`;
     }
 
-    ServiceProgram.dateUtils = Object.freeze({ isValidIsoDate, isPastDate, getNextSaturdayIso, formatLongDate, buildFileLabel });
+    ServiceProgram.dateUtils = Object.freeze({ isValidIsoDate, isPastDate, getNextSaturdayIso, msUntilNextCutoff, formatLongDate, buildFileLabel });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
