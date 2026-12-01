@@ -4,10 +4,15 @@
     const { FIELDS, MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT } = ServiceProgram.programConfig;
     const { sanitizeValue, valueLength } = ServiceProgram.textUtils;
 
-    const LABEL_CLASS = 'block mb-1 text-xs font-semibold text-slate-300';
     const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all';
     const HINT_CLASS = 'mt-1 text-[11px] text-slate-400';
     const HINT_ERROR_CLASS = 'mt-1 text-[11px] text-red-400';
+    const MOVE_BUTTON_CLASS = 'inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-slate-700';
+    const MOVE_ICONS = Object.freeze({
+        up: '<path d="M6 15l6-6 6 6"></path>',
+        down: '<path d="M6 9l6 6 6-6"></path>'
+    });
+    const FLASH_CLASS = 'order-flash';
 
     const dateInput = document.getElementById('date-input');
     const fieldsContainer = document.getElementById('editor-fields');
@@ -27,16 +32,39 @@
         input.classList.toggle('border-slate-700', !invalid);
     }
 
-    function createField(field, onValueChange) {
+    function createMoveButton(direction, field, onMove) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = MOVE_BUTTON_CLASS;
+        button.title = direction === 'up' ? 'Subir' : 'Bajar';
+        button.setAttribute('aria-label', `${direction === 'up' ? 'Subir' : 'Bajar'} ${field.label}`);
+        button.innerHTML = `<svg class="icon w-3.5 h-3.5" viewBox="0 0 24 24">${MOVE_ICONS[direction]}</svg>`;
+        button.addEventListener('click', () => onMove(field.id, direction === 'up' ? -1 : 1));
+        return button;
+    }
+
+    function createField(field, onValueChange, onMove) {
         const inputId = `field-${field.id}`;
         const hintId = `hint-${field.id}`;
 
         const wrapper = document.createElement('div');
 
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 mb-1';
+
         const label = document.createElement('label');
         label.htmlFor = inputId;
-        label.className = LABEL_CLASS;
+        label.className = 'text-xs font-semibold text-slate-300';
         label.textContent = field.label;
+
+        const up = createMoveButton('up', field, onMove);
+        const down = createMoveButton('down', field, onMove);
+        const moveGroup = document.createElement('div');
+        moveGroup.className = 'flex items-center gap-1 shrink-0';
+        moveGroup.setAttribute('role', 'group');
+        moveGroup.setAttribute('aria-label', `Posición de ${field.label}`);
+        moveGroup.append(up, down);
+        header.append(label, moveGroup);
 
         const input = document.createElement('input');
         input.type = 'text';
@@ -51,19 +79,41 @@
         const hint = document.createElement('p');
         hint.id = hintId;
 
-        const control = { input, hint };
+        const control = { wrapper, input, hint, up, down };
         input.addEventListener('input', () => {
             renderHint(control);
             onValueChange(field.id, input.value);
         });
 
-        wrapper.append(label, input, hint);
+        wrapper.append(header, input, hint);
         controls.set(field.id, control);
         renderHint(control);
         return wrapper;
     }
 
+    function renderOrder(order, movedId, delta) {
+        fieldsContainer.append(...order.map(id => controls.get(id).wrapper));
+        order.forEach((id, index) => {
+            const { up, down } = controls.get(id);
+            up.disabled = index === 0;
+            down.disabled = index === order.length - 1;
+        });
+        if (!movedId) return;
+        const moved = controls.get(movedId);
+        const preferred = delta < 0 ? moved.up : moved.down;
+        const alternative = delta < 0 ? moved.down : moved.up;
+        (preferred.disabled ? alternative : preferred).focus({ preventScroll: true });
+        moved.input.classList.remove(FLASH_CLASS);
+        void moved.input.offsetWidth;
+        moved.input.classList.add(FLASH_CLASS);
+    }
+
+    function renderDate(iso) {
+        dateInput.value = iso;
+    }
+
     function sync(snapshot) {
+        renderOrder(snapshot.order);
         dateInput.value = snapshot.date;
         FIELDS.forEach(field => {
             const control = controls.get(field.id);
@@ -72,8 +122,8 @@
         });
     }
 
-    function init({ getSnapshot, onValueChange, onDateChange, onReset }) {
-        fieldsContainer.replaceChildren(...FIELDS.map(field => createField(field, onValueChange)));
+    function init({ getSnapshot, onValueChange, onDateChange, onMove, onReset }) {
+        fieldsContainer.replaceChildren(...FIELDS.map(field => createField(field, onValueChange, onMove)));
         dateInput.addEventListener('input', () => {
             if (dateInput.value) onDateChange(dateInput.value);
         });
@@ -84,6 +134,6 @@
         sync(getSnapshot());
     }
 
-    ServiceProgram.editor = Object.freeze({ init, sync });
+    ServiceProgram.editor = Object.freeze({ init, sync, renderDate, renderOrder });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

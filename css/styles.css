@@ -115,6 +115,20 @@ button:not(:disabled):active {
     transform: scale(0.96);
 }
 
+@keyframes order-flash {
+    from {
+        border-color: #d4af37;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.5);
+    }
+    to {
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+    }
+}
+
+#editor-panel .order-flash {
+    animation: order-flash 700ms ease-out;
+}
+
 @keyframes panel-reveal {
     from {
         opacity: 0;
