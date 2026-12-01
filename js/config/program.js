@@ -3,50 +3,94 @@
 
     const icon = paths => `<svg class="icon w-4 h-4" viewBox="0 0 24 24">${paths}</svg>`;
 
+    const LEADER = 'Líder';
+    const MASTER_OF_CEREMONIES = 'Maestro de Ceremonía';
+    const EVERYONE = 'Todos';
+
+    const COMMON_PRESETS = [LEADER, MASTER_OF_CEREMONIES];
+
     const FIELDS = [
         {
             id: 'host',
-            label: 'Dirige',
+            label: 'Maestro de Ceremonía',
+            presets: [LEADER],
             icon: icon('<circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"></path>')
         },
         {
             id: 'welcome',
             label: 'Bienvenida',
+            presets: COMMON_PRESETS,
             icon: icon('<circle cx="12" cy="12" r="9"></circle><path d="M8.5 13.5c1 1.2 2.1 1.8 3.5 1.8s2.5-.6 3.5-1.8"></path><circle cx="9" cy="10" r="1" class="icon-fill"></circle><circle cx="15" cy="10" r="1" class="icon-fill"></circle>')
         },
         {
+            id: 'openingPrayer',
+            label: 'Oración inicial',
+            presets: COMMON_PRESETS,
+            icon: icon('<path d="M12 3c-2.5 2.6-4 5.4-4 8.5V17l4 4 4-4v-5.5C16 8.4 14.5 5.6 12 3z"></path><path d="M12 8v13"></path>')
+        },
+        {
             id: 'reading',
-            label: 'Lectura',
+            label: 'Lectura bíblica',
+            presets: COMMON_PRESETS,
             icon: icon('<path d="M4 5.5c0-1 .8-1.5 2-1.5h5.5v15H6c-1.2 0-2 .5-2 1.5z"></path><path d="M20 5.5c0-1-.8-1.5-2-1.5h-5.5v15H18c1.2 0 2 .5 2 1.5z"></path>')
         },
         {
             id: 'jubileeSongs',
             label: 'Coros de júbilo',
+            presets: COMMON_PRESETS,
             icon: icon('<path d="M9 18V5l10-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="16" cy="16" r="3"></circle>')
+        },
+        {
+            id: 'guestsIntroduction',
+            label: 'Presentación de invitados',
+            presets: COMMON_PRESETS,
+            icon: icon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>')
         },
         {
             id: 'teaching',
             label: 'Enseñanza',
+            presets: COMMON_PRESETS,
             icon: icon('<rect x="3" y="4" width="18" height="12" rx="1"></rect><path d="M8 20h8M12 16v4"></path>')
         },
         {
             id: 'offeringMotivation',
-            label: 'Motivación de ofrenda',
+            label: 'Motivación de la ofrenda',
+            presets: COMMON_PRESETS,
             icon: icon('<path d="M12 21s-7-4.4-9.5-8.5C1 9 2 5 6 5c2 0 3.5 1.2 6 4.5C14.5 6.2 16 5 18 5c4 0 5 4 3.5 7.5C19 16.6 12 21 12 21z" class="icon-fill"></path>')
-        },
-        {
-            id: 'offeringSongs',
-            label: 'Coros para la ofrenda',
-            icon: icon('<rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path>')
         },
         {
             id: 'offeringCollection',
             label: 'Recolecta de ofrenda',
+            presets: COMMON_PRESETS,
             icon: icon('<rect x="3" y="8" width="18" height="13" rx="1"></rect><rect x="3" y="4" width="18" height="4" rx="1"></rect><path d="M12 4v17"></path><path d="M12 4C10.5 1.5 7 1.5 7 4s2.5 0 5 0zM12 4c1.5-2.5 5-2.5 5 0s-2.5 0-5 0z"></path>')
+        },
+        {
+            id: 'offeringSongs',
+            label: 'Coros para la ofrenda',
+            presets: COMMON_PRESETS,
+            icon: icon('<rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path>')
+        },
+        {
+            id: 'announcements',
+            label: 'Anuncios',
+            presets: COMMON_PRESETS,
+            icon: icon('<path d="M3 11l18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>')
+        },
+        {
+            id: 'closingPrayer',
+            label: 'Oración final',
+            presets: COMMON_PRESETS,
+            icon: icon('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path>')
+        },
+        {
+            id: 'refreshments',
+            label: 'Refrigerio',
+            presets: [EVERYONE, ...COMMON_PRESETS],
+            icon: icon('<path d="M17 8h1a4 4 0 0 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"></path><path d="M6 2v2M10 2v2M14 2v2"></path>')
         }
     ];
 
-    const PROGRAM_FIELDS = FIELDS.map(field => Object.freeze(field));
+    const PROGRAM_FIELDS = FIELDS.map(field => Object.freeze({ ...field, presets: Object.freeze([...field.presets]) }));
 
     ServiceProgram.programConfig = Object.freeze({
         STORAGE_KEY: 'service-program:v2',
