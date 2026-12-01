@@ -46,6 +46,8 @@
         }
     ];
 
+    const SORTED_FIELDS = FIELDS.map(field => Object.freeze(field)).sort((a, b) => a.label.localeCompare(b.label, 'es'));
+
     ServiceProgram.programConfig = Object.freeze({
         STORAGE_KEY: 'service-program:v2',
         PLACEHOLDER_TEXT: 'Ingrese el nombre aquí...',
@@ -55,9 +57,9 @@
             quote: 'Gracias por su participación en los privilegios del Señor.',
             blessing: '¡Él les use con poder! 🙏'
         }),
-        FIELDS: Object.freeze(
-            FIELDS.map(field => Object.freeze(field)).sort((a, b) => a.label.localeCompare(b.label, 'es'))
-        )
+        FIELDS: Object.freeze(SORTED_FIELDS),
+        FIELD_BY_ID: Object.freeze(Object.fromEntries(SORTED_FIELDS.map(field => [field.id, field]))),
+        DEFAULT_ORDER: Object.freeze(SORTED_FIELDS.map(field => field.id))
     });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
