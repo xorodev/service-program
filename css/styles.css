@@ -92,6 +92,11 @@
     color-scheme: dark;
 }
 
+#editor-panel input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .toast {
     pointer-events: none;
     opacity: 0;
@@ -122,6 +127,7 @@ button:not(:disabled):active {
     transition: grid-template-rows 200ms ease, visibility 0s linear 200ms;
 }
 
+.field-body.has-selection .preset-wrap,
 .field-body:focus-within .preset-wrap {
     grid-template-rows: 1fr;
     visibility: visible;

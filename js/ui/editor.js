@@ -2,7 +2,7 @@
     'use strict';
 
     const { FIELDS, MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT } = ServiceProgram.programConfig;
-    const { sanitizeValue, valueLength } = ServiceProgram.textUtils;
+    const { sanitizeValue, valueLength, stripDisallowed, filterTyping } = ServiceProgram.textUtils;
 
     const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all';
     const HINT_CLASS = 'mt-1 text-[11px] text-slate-400';
@@ -13,6 +13,9 @@
         down: '<path d="M6 9l6 6 6-6"></path>'
     });
     const FLASH_CLASS = 'order-flash';
+    const LOCKED_MESSAGE = 'Opción activa. Quítela para escribir un nombre.';
+    const SYMBOLS_MESSAGE = 'Solo se permiten letras, puntos y comas.';
+    const NOTICE_DURATION_MS = 2200;
 
     const dateInput = document.getElementById('date-input');
     const fieldsContainer = document.getElementById('editor-fields');
@@ -20,21 +23,52 @@
     const controls = new Map();
 
     function renderHint(control) {
-        const { input, hint } = control;
-        const length = valueLength(sanitizeValue(input.value));
+        const { input, hint, body } = control;
+        const current = sanitizeValue(input.value);
+        const lockedPreset = control.locked
+            ? control.presets.find(({ preset }) => preset === current)
+            : undefined;
+        control.locked = Boolean(lockedPreset);
+
+        input.disabled = control.locked;
+        body.classList.toggle('has-selection', control.locked);
+        control.presets.forEach(({ button, preset }) => {
+            button.setAttribute('aria-pressed', String(lockedPreset !== undefined && lockedPreset.preset === preset));
+        });
+
+        const length = valueLength(current);
         const tooShort = length < MIN_VALUE_LENGTH;
-        const invalid = tooShort && length > 0;
-        hint.textContent = tooShort
-            ? `Mínimo: ${MIN_VALUE_LENGTH} caracteres (${length}/${MAX_VALUE_LENGTH}).`
-            : `${length}/${MAX_VALUE_LENGTH}`;
+        const invalid = tooShort && length > 0 && !control.locked;
+        if (control.locked) {
+            hint.textContent = LOCKED_MESSAGE;
+        } else {
+            hint.textContent = tooShort
+                ? `Mínimo: ${MIN_VALUE_LENGTH} caracteres (${length}/${MAX_VALUE_LENGTH}).`
+                : `${length}/${MAX_VALUE_LENGTH}`;
+        }
         hint.className = invalid ? HINT_ERROR_CLASS : HINT_CLASS;
         input.setAttribute('aria-invalid', String(invalid));
         input.classList.toggle('border-red-500', invalid);
         input.classList.toggle('border-slate-700', !invalid);
-        const current = sanitizeValue(input.value);
-        control.presets.forEach(({ button, preset }) => {
-            button.setAttribute('aria-pressed', String(current === preset));
-        });
+    }
+
+    function showSymbolsNotice(control) {
+        clearTimeout(control.noticeTimer);
+        control.hint.textContent = SYMBOLS_MESSAGE;
+        control.hint.className = HINT_ERROR_CLASS;
+        control.noticeTimer = setTimeout(() => renderHint(control), NOTICE_DURATION_MS);
+    }
+
+    function applyTypingFilter(control) {
+        const { input } = control;
+        const raw = input.value;
+        const filtered = Array.from(filterTyping(raw)).slice(0, MAX_VALUE_LENGTH).join('');
+        if (filtered === raw) return false;
+        const caret = input.selectionStart ?? raw.length;
+        const position = Math.min(filterTyping(raw.slice(0, caret)).length, filtered.length);
+        input.value = filtered;
+        input.setSelectionRange(position, position);
+        return stripDisallowed(raw).length !== raw.length;
     }
 
     function createMoveButton(direction, field, onMove) {
@@ -68,11 +102,17 @@
             button.setAttribute('aria-pressed', 'false');
             button.addEventListener('mousedown', event => event.preventDefault());
             button.addEventListener('click', () => {
-                const selected = sanitizeValue(control.input.value) === preset;
+                const selected = control.locked && sanitizeValue(control.input.value) === preset;
                 control.input.value = selected ? '' : preset;
+                control.locked = !selected;
+                clearTimeout(control.noticeTimer);
                 renderHint(control);
                 onValueChange(field.id, control.input.value);
-                if (window.matchMedia('(pointer: coarse)').matches) control.input.blur();
+                if (selected) {
+                    control.input.focus();
+                } else if (window.matchMedia('(pointer: coarse)').matches) {
+                    control.input.blur();
+                }
             });
             list.append(button);
             return { button, preset };
@@ -111,7 +151,6 @@
         input.type = 'text';
         input.id = inputId;
         input.className = INPUT_CLASS;
-        input.maxLength = MAX_VALUE_LENGTH;
         input.placeholder = PLACEHOLDER_TEXT;
         input.autocomplete = 'off';
         input.spellcheck = false;
@@ -120,14 +159,26 @@
         const hint = document.createElement('p');
         hint.id = hintId;
 
-        const control = { wrapper, input, hint, up, down, presets: [] };
-        input.addEventListener('input', () => {
-            renderHint(control);
-            onValueChange(field.id, input.value);
-        });
-
         const body = document.createElement('div');
         body.className = 'field-body';
+
+        const control = { wrapper, body, input, hint, up, down, presets: [], locked: false, noticeTimer: null };
+        const handleTyping = () => {
+            const removedSymbols = applyTypingFilter(control);
+            renderHint(control);
+            if (removedSymbols) showSymbolsNotice(control);
+            onValueChange(field.id, input.value);
+        };
+        input.addEventListener('input', event => {
+            if (event.isComposing) {
+                renderHint(control);
+                onValueChange(field.id, input.value);
+                return;
+            }
+            handleTyping();
+        });
+        input.addEventListener('compositionend', handleTyping);
+
         body.append(input, createPresets(field, control, onValueChange), hint);
         wrapper.append(header, body);
         controls.set(field.id, control);
@@ -162,6 +213,7 @@
         FIELDS.forEach(field => {
             const control = controls.get(field.id);
             control.input.value = snapshot.values[field.id];
+            control.locked = control.presets.some(({ preset }) => preset === snapshot.values[field.id]);
             renderHint(control);
         });
     }
