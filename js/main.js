@@ -10,7 +10,8 @@
         clipboard,
         shareText,
         imageExporter,
-        dateUtils
+        dateUtils,
+        programConfig
     } = ServiceProgram;
 
     const card = document.getElementById('program-card');
@@ -27,6 +28,35 @@
 
     function handleValueChange(id, raw) {
         programView.renderValue(id, programState.setValue(id, raw));
+    }
+
+    function handleMove(id, delta) {
+        if (!programState.moveField(id, delta)) return;
+        const { order } = programState.snapshot();
+        programView.renderOrder(order);
+        editor.renderOrder(order, id, delta);
+        const position = order.indexOf(id) + 1;
+        document.getElementById('order-status').textContent =
+            `${programConfig.FIELD_BY_ID[id].label} ahora está en la posición ${position} de ${order.length}.`;
+    }
+
+    const DATE_REFRESH_BUFFER_MS = 500;
+    let dateRefreshTimer = null;
+
+    function refreshAutomaticDate() {
+        if (!programState.refreshDate()) return;
+        const { date } = programState.snapshot();
+        programView.renderDate(date);
+        editor.renderDate(date);
+        toast.show(`¡La fecha se actualizó automáticamente al ${dateUtils.formatLongDate(date).toLocaleLowerCase('es')}!`);
+    }
+
+    function scheduleDateRefresh() {
+        clearTimeout(dateRefreshTimer);
+        dateRefreshTimer = setTimeout(() => {
+            refreshAutomaticDate();
+            scheduleDateRefresh();
+        }, dateUtils.msUntilNextCutoff() + DATE_REFRESH_BUFFER_MS);
     }
 
     function handleDateChange(iso) {
@@ -112,8 +142,15 @@
         getSnapshot: programState.snapshot,
         onValueChange: handleValueChange,
         onDateChange: handleDateChange,
+        onMove: handleMove,
         onReset: handleReset
     });
     bindControls();
+    scheduleDateRefresh();
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        refreshAutomaticDate();
+        scheduleDateRefresh();
+    });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
