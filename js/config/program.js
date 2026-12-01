@@ -71,6 +71,12 @@
             icon: icon('<rect x="9" y="2" width="6" height="11" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v4M8 21h8"></path>')
         },
         {
+            id: 'attendance',
+            label: 'Pasar lista',
+            presets: COMMON_PRESETS,
+            icon: icon('<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path>')
+        },
+        {
             id: 'announcements',
             label: 'Anuncios',
             presets: COMMON_PRESETS,
