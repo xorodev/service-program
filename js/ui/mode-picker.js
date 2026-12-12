@@ -21,22 +21,19 @@
         return button;
     }
 
-    function readPreferences() {
+    function readWidePreference() {
         try {
             const saved = JSON.parse(window.localStorage.getItem(PREFERENCES_KEY));
-            const open = saved && typeof saved === 'object' ? saved.modesOpen : null;
-            return {
-                compact: typeof open?.compact === 'boolean' ? open.compact : null,
-                wide: typeof open?.wide === 'boolean' ? open.wide : null
-            };
+            const open = saved && typeof saved === 'object' ? saved.modesOpen?.wide : null;
+            return typeof open === 'boolean' ? open : null;
         } catch (error) {
-            return { compact: null, wide: null };
+            return null;
         }
     }
 
-    function writePreferences(modesOpen) {
+    function writeWidePreference(open) {
         try {
-            window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ modesOpen }));
+            window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ modesOpen: { wide: open } }));
         } catch (error) {
             console.warn('Interface preferences could not be stored:', error);
         }
@@ -44,22 +41,20 @@
 
     function bindDetails(details) {
         const media = window.matchMedia(WIDE_QUERY);
-        const preferences = readPreferences();
+        let widePreference = readWidePreference();
         let applied = null;
 
-        const layout = () => (media.matches ? 'wide' : 'compact');
-
         function apply() {
-            const saved = preferences[layout()];
-            applied = saved === null ? media.matches : saved;
+            applied = media.matches ? (widePreference ?? true) : false;
             details.open = applied;
         }
 
         details.addEventListener('toggle', () => {
             if (details.open === applied) return;
             applied = details.open;
-            preferences[layout()] = applied;
-            writePreferences({ compact: preferences.compact, wide: preferences.wide });
+            if (!media.matches) return;
+            widePreference = applied;
+            writeWidePreference(applied);
         });
         media.addEventListener('change', apply);
         apply();
