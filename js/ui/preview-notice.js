@@ -41,7 +41,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'preview-notice-close';
-        button.textContent = 'Entendido';
+        button.textContent = '¡Entendido!';
         button.addEventListener('click', onDismiss);
 
         notice.append(icon, text, button);
