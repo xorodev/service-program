@@ -1,7 +1,8 @@
 (() => {
     'use strict';
 
-    const HASHES = Object.freeze({ edit: '#/editar', preview: '#/vista-previa' });
+    const HASHES = Object.freeze({ edit: '#/edit', preview: '#/preview' });
+    const LEGACY_PREVIEW_HASH = '#/vista-previa';
     const ORDER = ['edit', 'preview'];
 
     const app = document.getElementById('app');
@@ -10,7 +11,8 @@
     let current = 'edit';
 
     function viewFromHash() {
-        return window.location.hash === HASHES.preview ? 'preview' : 'edit';
+        const { hash } = window.location;
+        return hash === HASHES.preview || hash === LEGACY_PREVIEW_HASH ? 'preview' : 'edit';
     }
 
     function show(view) {
