@@ -513,3 +513,57 @@ button:not(:disabled):active {
 .editor-field label {
     pointer-events: none;
 }
+
+.back-to-top {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 999px;
+    background-color: rgba(30, 41, 59, 0.95);
+    color: #f0d784;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s, background-color 0.2s ease;
+}
+
+.back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s, background-color 0.2s ease;
+}
+
+.back-to-top:hover {
+    background-color: #334155;
+}
+
+.back-to-top:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+    .back-to-top {
+        right: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top,
+    .back-to-top.is-visible {
+        transition: none;
+    }
+}
+
+#app {
+    margin-bottom: 64px;
+}

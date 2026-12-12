@@ -10,6 +10,7 @@
         editor,
         viewSwitcher,
         previewNotice,
+        backToTop,
         toast,
         clipboard,
         shareText,
@@ -187,6 +188,7 @@
     updateResetButton();
     viewSwitcher.init();
     previewNotice?.init();
+    backToTop?.init();
     scheduleDateRefresh();
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
