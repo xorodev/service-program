@@ -146,6 +146,7 @@
 
     function handleThemeReset() {
         const { DEFAULT_THEME, THEMES } = themeConfig;
+        if (!window.confirm(`¿Desea restablecer el tema a ${THEMES[DEFAULT_THEME].name}?`)) return;
         handleThemeChange(DEFAULT_THEME);
         toast.show(`¡El tema se restableció a ${THEMES[DEFAULT_THEME].name}!`);
     }
