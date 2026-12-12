@@ -8,6 +8,7 @@
         modePicker,
         editor,
         viewSwitcher,
+        previewNotice,
         toast,
         clipboard,
         shareText,
@@ -150,6 +151,7 @@
     });
     bindControls();
     viewSwitcher.init();
+    previewNotice?.init();
     scheduleDateRefresh();
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
