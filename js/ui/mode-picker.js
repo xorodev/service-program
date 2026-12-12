@@ -67,7 +67,7 @@
             section.className = 'mode-group';
             const heading = document.createElement('p');
             heading.className = 'mode-group-title';
-            heading.textContent = title;
+            heading.textContent = `${title}:`;
             const list = document.createElement('div');
             list.className = 'flex flex-wrap items-center justify-center gap-2';
             list.setAttribute('role', 'group');

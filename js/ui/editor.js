@@ -139,7 +139,7 @@
         const label = document.createElement('label');
         label.htmlFor = inputId;
         label.className = 'text-xs font-semibold text-slate-300';
-        label.textContent = field.label;
+        label.textContent = `${field.label}:`;
 
         const up = createMoveButton('up', field, onMove);
         const down = createMoveButton('down', field, onMove);
