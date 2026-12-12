@@ -567,3 +567,15 @@ button:not(:disabled):active {
 #app {
     margin-bottom: 64px;
 }
+
+.preview-notice.is-leaving {
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    opacity: 0;
+    transform: translateY(-8px);
+    overflow: hidden;
+    pointer-events: none;
+    transition: height 0.3s ease, margin-bottom 0.3s ease, padding 0.3s ease, border-width 0.3s ease, opacity 0.2s ease, transform 0.3s ease;
+}

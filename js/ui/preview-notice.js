@@ -51,6 +51,22 @@
         return notice;
     }
 
+    function dismissWithAnimation(notice) {
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+            notice.remove();
+            return;
+        }
+        notice.style.height = `${notice.offsetHeight}px`;
+        void notice.offsetHeight;
+        notice.classList.add('is-leaving');
+        notice.style.height = '0px';
+        notice.addEventListener('transitionend', event => {
+            if (event.propertyName === 'height') notice.remove();
+        });
+        window.setTimeout(() => notice.remove(), 600);
+    }
+
     function init() {
         const card = document.getElementById('program-card');
         if (!card || isDismissed()) return;
@@ -58,8 +74,8 @@
         let observer = null;
         const notice = createNotice(() => {
             rememberDismissal();
-            notice.remove();
             if (observer) observer.disconnect();
+            dismissWithAnimation(notice);
         });
         card.before(notice);
 
