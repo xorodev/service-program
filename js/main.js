@@ -33,11 +33,26 @@
         programView.renderValue(id, programState.setValue(id, raw));
     }
 
+    function keepFieldInPlace(id, update) {
+        const field = document.getElementById(`field-${id}`).closest('.editor-field');
+        const topBefore = field.getBoundingClientRect().top;
+        update();
+        const shift = field.getBoundingClientRect().top - topBefore;
+        if (Math.abs(shift) < 1) return;
+        window.scrollTo({ left: window.scrollX, top: window.scrollY + shift, behavior: 'instant' });
+    }
+
     function handleMove(id, delta) {
-        if (!programState.moveField(id, delta)) return;
+        let moved = false;
+        keepFieldInPlace(id, () => {
+            moved = programState.moveField(id, delta);
+            if (!moved) return;
+            const { order } = programState.snapshot();
+            programView.renderOrder(order);
+            editor.renderOrder(order, id, delta);
+        });
+        if (!moved) return;
         const { order } = programState.snapshot();
-        programView.renderOrder(order);
-        editor.renderOrder(order, id, delta);
         const position = order.indexOf(id) + 1;
         document.getElementById('order-status').textContent =
             `${programConfig.FIELD_BY_ID[id].label} ahora está en la posición ${position} de ${order.length}.`;
