@@ -5,7 +5,9 @@
         programState,
         programView,
         themeManager,
+        modePicker,
         editor,
+        viewSwitcher,
         toast,
         clipboard,
         shareText,
@@ -126,7 +128,7 @@
     }
 
     function bindControls() {
-        document.getElementById('theme-switcher').addEventListener('click', event => {
+        document.getElementById('preview-view').addEventListener('click', event => {
             const button = event.target.closest('[data-theme]');
             if (button) handleThemeChange(button.dataset.theme);
         });
@@ -137,6 +139,7 @@
 
     programState.init();
     programView.init(programState.snapshot());
+    modePicker.init();
     themeManager.apply(programState.snapshot().theme);
     editor.init({
         getSnapshot: programState.snapshot,
@@ -146,6 +149,7 @@
         onReset: handleReset
     });
     bindControls();
+    viewSwitcher.init();
     scheduleDateRefresh();
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;

@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { THEMES } = ServiceProgram.themeConfig;
+    const { THEMES, DEFAULT_EMBLEM, DEFAULT_GLYPH } = ServiceProgram.themeConfig;
 
     const SINGLE_TARGETS = [
         ['program-card', 'card'],
@@ -45,6 +45,13 @@
                 element.className = theme[key];
             });
         });
+        document.querySelector('#theme-icon-wrap svg').innerHTML = theme.emblem || DEFAULT_EMBLEM;
+        document.querySelector('#theme-dove svg').innerHTML = theme.glyph || DEFAULT_GLYPH;
+        document.querySelectorAll('[data-theme]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.theme === name));
+        });
+        const current = document.getElementById('mode-current');
+        if (current) current.textContent = theme.group ? theme.name : '';
         applyCorners(theme.corner);
         document.documentElement.style.setProperty('--selection-bg', theme.selectionBg);
         document.documentElement.style.setProperty('--selection-text', theme.selectionText);
