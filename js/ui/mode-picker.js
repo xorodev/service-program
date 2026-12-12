@@ -3,6 +3,9 @@
 
     const { THEMES, GROUP_LABELS, MODE_ORDER } = ServiceProgram.themeConfig;
 
+    const PREFERENCES_KEY = 'service-program:ui-v1';
+    const WIDE_QUERY = '(min-width: 640px)';
+
     const CHIP_CLASS = 'mode-chip inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-semibold leading-none transition-all';
 
     function createChip(key, theme) {
@@ -16,6 +19,50 @@
         label.textContent = theme.name;
         button.append(label);
         return button;
+    }
+
+    function readPreferences() {
+        try {
+            const saved = JSON.parse(window.localStorage.getItem(PREFERENCES_KEY));
+            const open = saved && typeof saved === 'object' ? saved.modesOpen : null;
+            return {
+                compact: typeof open?.compact === 'boolean' ? open.compact : null,
+                wide: typeof open?.wide === 'boolean' ? open.wide : null
+            };
+        } catch (error) {
+            return { compact: null, wide: null };
+        }
+    }
+
+    function writePreferences(modesOpen) {
+        try {
+            window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ modesOpen }));
+        } catch (error) {
+            console.warn('Interface preferences could not be stored:', error);
+        }
+    }
+
+    function bindDetails(details) {
+        const media = window.matchMedia(WIDE_QUERY);
+        const preferences = readPreferences();
+        let applied = null;
+
+        const layout = () => (media.matches ? 'wide' : 'compact');
+
+        function apply() {
+            const saved = preferences[layout()];
+            applied = saved === null ? media.matches : saved;
+            details.open = applied;
+        }
+
+        details.addEventListener('toggle', () => {
+            if (details.open === applied) return;
+            applied = details.open;
+            preferences[layout()] = applied;
+            writePreferences({ compact: preferences.compact, wide: preferences.wide });
+        });
+        media.addEventListener('change', apply);
+        apply();
     }
 
     function init() {
@@ -38,8 +85,7 @@
         });
         container.replaceChildren(...groups);
 
-        const details = document.getElementById('mode-details');
-        details.open = window.matchMedia('(min-width: 640px)').matches;
+        bindDetails(document.getElementById('mode-details'));
     }
 
     ServiceProgram.modePicker = Object.freeze({ init });
