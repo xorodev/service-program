@@ -2,7 +2,7 @@
     'use strict';
 
     const { FIELDS, FOOTER } = ServiceProgram.programConfig;
-    const { displayValue } = ServiceProgram.textUtils;
+    const { displayValue, isOmitted } = ServiceProgram.textUtils;
     const { formatLongDate } = ServiceProgram.dateUtils;
 
     const valueElements = new Map();
@@ -35,6 +35,7 @@
 
     function renderValue(id, value) {
         valueElements.get(id).textContent = displayValue(value);
+        rowElements.get(id).hidden = isOmitted(value);
     }
 
     function renderDate(iso) {

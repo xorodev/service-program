@@ -2,7 +2,7 @@
     'use strict';
 
     const { FIELDS, MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT } = ServiceProgram.programConfig;
-    const { sanitizeValue, valueLength, stripDisallowed, filterTyping } = ServiceProgram.textUtils;
+    const { sanitizeValue, valueLength, stripDisallowed, filterTyping, isOmitted } = ServiceProgram.textUtils;
 
     const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all';
     const HINT_CLASS = 'mt-1 text-[11px] text-slate-400';
@@ -14,6 +14,7 @@
     });
     const FLASH_CLASS = 'order-flash';
     const LOCKED_MESSAGE = 'Opción activa. Quítela para escribir un nombre.';
+    const OMITTED_MESSAGE = 'Este apartado no saldrá en la imagen.';
     const SYMBOLS_MESSAGE = 'Solo se permiten letras, puntos y comas.';
     const NOTICE_DURATION_MS = 2200;
 
@@ -39,7 +40,9 @@
         const length = valueLength(current);
         const tooShort = length < MIN_VALUE_LENGTH;
         const invalid = tooShort && length > 0 && !control.locked;
-        if (control.locked) {
+        if (isOmitted(current)) {
+            hint.textContent = OMITTED_MESSAGE;
+        } else if (control.locked) {
             hint.textContent = LOCKED_MESSAGE;
         } else {
             hint.textContent = tooShort
