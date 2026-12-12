@@ -76,7 +76,7 @@
         sparkles: '<path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8z"></path><path d="M19 14l.8 2.2L22 17l-2.2.8L19 20l-.8-2.2L16 17l2.2-.8z"></path>',
         heart: '<path d="M12 21s-8-5-9.5-10C1.5 7.5 4 4 7.5 4c2 0 3.5 1 4.5 2.7C13 5 14.5 4 16.5 4 20 4 22.5 7.5 21.5 11 20 16 12 21 12 21z"></path>',
         tulip: '<path d="M12 21v-8"></path><path d="M7 4c0 5.5 2 9 5 9s5-3.5 5-9c-2 1-3 0-5-1.5-2 1.5-3 2.5-5 1.5z"></path><path d="M12 18c-3 0-5-1-6-3 3 0 5 1 6 3zM12 18c3 0 5-1 6-3-3 0-5 1-6 3z"></path>',
-        shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path>',
+        tie: '<path d="M9.5 3h5l-1 3.5h-3z"></path><path d="M10.5 6.5L8 19l4 2.5 4-2.5-2.5-12.5"></path>',
         flame: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.5-4.5 3-6 .5 2 1.5 2.5 2 2.5 0-3 .5-5 1-8.5z"></path>',
         wheat: '<path d="M12 22V8"></path><path d="M12 8c-2-1-3-3-3-5 2 1 3 3 3 5zM12 8c2-1 3-3 3-5-2 1-3 3-3 5zM12 14c-2-1-3-3-3-5M12 14c2-1 3-3 3-5M12 19c-2-1-3-3-3-5M12 19c2-1 3-3 3-5"></path>',
         pumpkin: '<path d="M12 7c-5 0-9 3-9 7s3 6.5 9 6.5 9-2.5 9-6.5-4-7-9-7z"></path><path d="M9.5 7.5c-2.5 3-2.5 10 0 12.5M14.5 7.5c2.5 3 2.5 10 0 12.5"></path><path d="M12 7c0-2 .5-3 2-4"></path>'
@@ -203,7 +203,7 @@
             quote: 'text-fuchsia-900', blessing: 'text-fuchsia-700',
             iconWrap: 'bg-fuchsia-100 border-fuchsia-300 text-fuchsia-700', line: 'to-fuchsia-300', dove: 'text-fuchsia-500'
         }),
-        father: mode({ name: 'Día del Padre', group: 'event', emblem: EMBLEMS.shield }, {
+        father: mode({ name: 'Día del Padre', group: 'event', emblem: EMBLEMS.tie }, {
             chip: 'bg-slate-100 text-slate-800 border-slate-400',
             selectionBg: '#94a3b8', selectionText: '#0f172a',
             card: 'bg-slate-100 border-slate-400', corner: 'text-slate-500', title: 'text-slate-900',
