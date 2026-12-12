@@ -28,10 +28,16 @@
         [ShareResult.RETRY]: '¡La imagen está lista! Presione en: "Compartir", nuevamente para enviarla.'
     });
 
+    const resetButton = document.getElementById('btn-reset');
     let exporting = false;
+
+    function updateResetButton() {
+        resetButton.disabled = programState.isDefault();
+    }
 
     function handleValueChange(id, raw) {
         programView.renderValue(id, programState.setValue(id, raw));
+        updateResetButton();
     }
 
     function keepFieldInPlace(id, update) {
@@ -53,6 +59,7 @@
             editor.renderOrder(order, id, delta);
         });
         if (!moved) return;
+        updateResetButton();
         const { order } = programState.snapshot();
         const position = order.indexOf(id) + 1;
         document.getElementById('order-status').textContent =
@@ -67,6 +74,7 @@
         const { date } = programState.snapshot();
         programView.renderDate(date);
         editor.renderDate(date);
+        updateResetButton();
         toast.show(`¡La fecha se actualizó automáticamente al ${dateUtils.formatLongDate(date).toLocaleLowerCase('es')}!`);
     }
 
@@ -80,6 +88,7 @@
 
     function handleDateChange(iso) {
         if (programState.setDate(iso)) programView.renderDate(iso);
+        updateResetButton();
     }
 
     function handleReset() {
@@ -88,6 +97,7 @@
         const snapshot = programState.snapshot();
         programView.render(snapshot);
         editor.sync(snapshot);
+        updateResetButton();
         toast.show('¡Los valores se restablecieron correctamente!');
     }
 
@@ -174,6 +184,7 @@
         onReset: handleReset
     });
     bindControls();
+    updateResetButton();
     viewSwitcher.init();
     previewNotice?.init();
     scheduleDateRefresh();

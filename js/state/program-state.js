@@ -65,6 +65,12 @@
         restore();
     }
 
+    function isDefault() {
+        return date === getNextSaturdayIso() &&
+            order.every((id, index) => id === DEFAULT_ORDER[index]) &&
+            FIELDS.every(field => values[field.id] === '');
+    }
+
     function snapshot() {
         return { date, theme, order: [...order], values: { ...values } };
     }
@@ -110,6 +116,6 @@
         persist();
     }
 
-    ServiceProgram.programState = Object.freeze({ init, snapshot, setValue, setDate, setTheme, moveField, refreshDate, reset });
+    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, setTheme, moveField, refreshDate, reset });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

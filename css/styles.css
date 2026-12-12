@@ -127,7 +127,8 @@ button:not(:disabled):active {
 }
 
 @media (hover: hover) {
-    .field-body:hover .preset-wrap {
+    .field-body > input:hover + .preset-wrap,
+    .field-body > .preset-wrap:hover {
         grid-template-rows: 1fr;
         visibility: visible;
         transition: grid-template-rows 200ms ease, visibility 0s;
@@ -498,4 +499,17 @@ button:not(:disabled):active {
 .theme-reset-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+#btn-reset:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#btn-reset:disabled:hover {
+    background-color: #334155;
+}
+
+.editor-field label {
+    pointer-events: none;
 }
