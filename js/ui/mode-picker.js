@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { THEMES, GROUP_LABELS } = ServiceProgram.themeConfig;
+    const { THEMES, GROUP_LABELS, MODE_ORDER } = ServiceProgram.themeConfig;
 
     const CHIP_CLASS = 'mode-chip inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-semibold leading-none transition-all';
 
@@ -30,9 +30,9 @@
             list.className = 'flex flex-wrap items-center justify-center gap-2';
             list.setAttribute('role', 'group');
             list.setAttribute('aria-label', title);
-            Object.entries(THEMES)
-                .filter(([, theme]) => theme.group === group)
-                .forEach(([key, theme]) => list.append(createChip(key, theme)));
+            MODE_ORDER
+                .filter(key => THEMES[key].group === group)
+                .forEach(key => list.append(createChip(key, THEMES[key])));
             section.append(heading, list);
             return section;
         });
