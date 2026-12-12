@@ -5,6 +5,7 @@
         programState,
         programView,
         themeManager,
+        themeConfig,
         modePicker,
         editor,
         viewSwitcher,
@@ -143,11 +144,18 @@
         if (themeManager.apply(name)) programState.setTheme(name);
     }
 
+    function handleThemeReset() {
+        const { DEFAULT_THEME, THEMES } = themeConfig;
+        handleThemeChange(DEFAULT_THEME);
+        toast.show(`¡El tema se restableció a ${THEMES[DEFAULT_THEME].name}!`);
+    }
+
     function bindControls() {
         document.getElementById('preview-view').addEventListener('click', event => {
             const button = event.target.closest('[data-theme]');
             if (button) handleThemeChange(button.dataset.theme);
         });
+        document.getElementById('btn-reset-theme')?.addEventListener('click', handleThemeReset);
         document.getElementById('btn-copy').addEventListener('click', handleCopy);
         document.getElementById('btn-download').addEventListener('click', handleDownload);
         document.getElementById('btn-share').addEventListener('click', handleShare);

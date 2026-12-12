@@ -60,6 +60,22 @@
         apply();
     }
 
+    function createResetRow() {
+        const row = document.createElement('div');
+        row.className = 'theme-reset-row';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'btn-reset-theme';
+        button.className = 'theme-reset-btn';
+        button.title = 'Volver al tema Dorado, el tema original';
+        button.innerHTML = '<svg class="icon w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>';
+        const label = document.createElement('span');
+        label.textContent = '¡Restablecer tema!';
+        button.append(label);
+        row.append(button);
+        return row;
+    }
+
     function init() {
         const container = document.getElementById('mode-groups');
         const groups = Object.entries(GROUP_LABELS).map(([group, title]) => {
@@ -80,7 +96,9 @@
         });
         container.replaceChildren(...groups);
 
-        bindDetails(document.getElementById('mode-details'));
+        const details = document.getElementById('mode-details');
+        details.after(createResetRow());
+        bindDetails(details);
     }
 
     ServiceProgram.modePicker = Object.freeze({ init });

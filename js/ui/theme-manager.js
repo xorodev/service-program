@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { THEMES, DEFAULT_EMBLEM, DEFAULT_GLYPH } = ServiceProgram.themeConfig;
+    const { THEMES, DEFAULT_THEME, DEFAULT_EMBLEM, DEFAULT_GLYPH } = ServiceProgram.themeConfig;
 
     const SINGLE_TARGETS = [
         ['program-card', 'card'],
@@ -52,6 +52,8 @@
         });
         const current = document.getElementById('mode-current');
         if (current) current.textContent = theme.group ? theme.name : '';
+        const resetButton = document.getElementById('btn-reset-theme');
+        if (resetButton) resetButton.disabled = name === DEFAULT_THEME;
         applyCorners(theme.corner);
         document.documentElement.style.setProperty('--selection-bg', theme.selectionBg);
         document.documentElement.style.setProperty('--selection-text', theme.selectionText);

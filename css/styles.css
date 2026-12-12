@@ -437,6 +437,10 @@ button:not(:disabled):active {
     line-height: 1.45;
 }
 
+.preview-notice-text strong {
+    color: #f1f5f9;
+}
+
 .preview-notice-close {
     flex-shrink: 0;
     align-self: center;
@@ -458,6 +462,40 @@ button:not(:disabled):active {
     outline-offset: 2px;
 }
 
-.preview-notice-text strong {
+.theme-reset-row {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid #334155;
+}
+
+.theme-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background-color: #334155;
     color: #f1f5f9;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.theme-reset-btn:hover:not(:disabled) {
+    background-color: #475569;
+}
+
+.theme-reset-btn:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+.theme-reset-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }

@@ -3,6 +3,7 @@
 
     const THEMES = {
         classic: {
+            name: 'Dorado',
             dateIcon: 'icon w-3.5 h-3.5 mr-1.5 shrink-0 text-gold-400',
             selectionBg: '#d4af37',
             selectionText: '#0f172a',
@@ -23,6 +24,7 @@
             dove: 'text-gold-400 shrink-0 flex items-center justify-center'
         },
         royal: {
+            name: 'Azul',
             dateIcon: 'icon w-3.5 h-3.5 mr-1.5 shrink-0 text-blue-200',
             selectionBg: '#60a5fa',
             selectionText: '#172554',
@@ -43,6 +45,7 @@
             dove: 'text-blue-200 shrink-0 flex items-center justify-center'
         },
         light: {
+            name: 'Claro',
             dateIcon: 'icon w-3.5 h-3.5 mr-1.5 shrink-0 text-amber-800',
             selectionBg: '#fcd34d',
             selectionText: '#451a03',
@@ -173,7 +176,7 @@
             quote: 'text-zinc-300', blessing: 'text-amber-200',
             iconWrap: 'bg-amber-200/15 border-amber-200/50 text-amber-200', line: 'to-zinc-300/70', dove: 'text-amber-200'
         }),
-        valentine: mode({ name: 'Amor y amistad', group: 'event', emblem: EMBLEMS.heart, glyph: HEART_GLYPH }, {
+        valentine: mode({ name: 'Amor y Amistad', group: 'event', emblem: EMBLEMS.heart, glyph: HEART_GLYPH }, {
             chip: 'bg-rose-50 text-rose-900 border-rose-300',
             selectionBg: '#fda4af', selectionText: '#4c0519',
             card: 'bg-rose-50 border-rose-300', corner: 'text-rose-400', title: 'text-rose-900',
