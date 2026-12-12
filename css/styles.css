@@ -457,3 +457,7 @@ button:not(:disabled):active {
     outline: 2px solid #d4af37;
     outline-offset: 2px;
 }
+
+.preview-notice-text strong {
+    color: #f1f5f9;
+}
