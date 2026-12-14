@@ -32,7 +32,18 @@
     const BOOT_ANIMATION_MS = 1100;
     const appElement = document.getElementById('app');
     const resetButton = document.getElementById('btn-reset');
+    const CREDITS_LABEL = 'Created by:';
+    const CREDITS_AUTHOR = 'Wilfredo Rodríguez Barahona';
     let exporting = false;
+
+    function renderCredits() {
+        const footer = document.createElement('footer');
+        footer.className = 'site-credits';
+        const author = document.createElement('strong');
+        author.textContent = CREDITS_AUTHOR;
+        footer.append(`${CREDITS_LABEL} `, author);
+        appElement.after(footer);
+    }
 
     function updateResetButton() {
         resetButton.disabled = programState.isDefault();
@@ -176,6 +187,7 @@
     }
 
     programState.init();
+    renderCredits();
     appElement.classList.add('is-booting');
     window.setTimeout(() => appElement.classList.remove('is-booting'), BOOT_ANIMATION_MS);
 

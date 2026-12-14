@@ -625,7 +625,7 @@ button:not(:disabled):active {
 }
 
 #app {
-    margin-bottom: 64px;
+    margin-bottom: 32px;
 }
 
 .preview-notice.is-leaving {
@@ -768,6 +768,27 @@ button:not(:disabled):active {
 @media (hover: hover) {
     [data-theme]:hover {
         transform: translateY(-1px);
+    }
+}
+
+.site-credits {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 16px 36px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: #64748b;
+}
+
+.site-credits strong {
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+@media (max-width: 430px) {
+    .site-credits {
+        padding-bottom: 76px;
     }
 }
 /* Created by: @xorodev (CipherCoreDev). 2026 */
