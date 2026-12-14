@@ -382,12 +382,6 @@ button:not(:disabled):active {
         display: block !important;
         animation: none;
     }
-
-    #preview-view {
-        position: sticky;
-        top: var(--preview-sticky-top, 16px);
-        will-change: transform;
-    }
 }
 
 [data-theme] {

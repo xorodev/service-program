@@ -11,7 +11,6 @@
     const SWIPE_EDGE_GUARD_PX = 24;
     const SWIPE_IGNORED_TARGETS = 'input, textarea, select, [contenteditable="true"], [data-no-swipe]';
     const SIDE_BY_SIDE_QUERY = '(min-width: 1000px)';
-    const STICKY_GAP_PX = 16;
 
     const app = document.getElementById('app');
     const tabs = [...document.querySelectorAll('[data-view-target]')];
@@ -102,65 +101,6 @@
         }, { passive: true });
     }
 
-    function bindStickyPreview() {
-        const grid = document.getElementById('app');
-        const preview = document.getElementById('preview-view');
-        const heading = preview.querySelector('h2');
-        const sideBySide = window.matchMedia(SIDE_BY_SIDE_QUERY);
-        let metrics = null;
-        let frame = null;
-
-        function measure() {
-            frame = null;
-            if (!sideBySide.matches) {
-                metrics = null;
-                preview.style.removeProperty('--preview-sticky-top');
-                preview.style.removeProperty('transform');
-                return;
-            }
-            const previewTop = preview.getBoundingClientRect().top;
-            const regionOffset = heading.getBoundingClientRect().top - previewTop;
-            const regionHeight = preview.offsetHeight - regionOffset;
-            const available = window.innerHeight - STICKY_GAP_PX * 2;
-            const gridRect = grid.getBoundingClientRect();
-            const gridTop = gridRect.top + window.scrollY;
-            const gridBottom = gridRect.bottom + window.scrollY;
-            metrics = {
-                excess: Math.max(0, regionHeight - available),
-                pinStart: gridTop + regionOffset - STICKY_GAP_PX,
-                pinEnd: gridBottom - STICKY_GAP_PX - regionHeight
-            };
-            preview.style.setProperty('--preview-sticky-top', `${Math.round(STICKY_GAP_PX - regionOffset)}px`);
-            follow();
-        }
-
-        function follow() {
-            if (!metrics) return;
-            const { excess, pinStart, pinEnd } = metrics;
-            const range = pinEnd - pinStart;
-            const progress = excess > 0 && range > 0
-                ? Math.min(1, Math.max(0, (window.scrollY - pinStart) / range))
-                : 0;
-            preview.style.transform = progress > 0 ? `translate3d(0, ${(-progress * excess).toFixed(1)}px, 0)` : '';
-        }
-
-        const scheduleMeasure = () => {
-            if (frame === null) frame = window.requestAnimationFrame(measure);
-        };
-
-        if ('ResizeObserver' in window) {
-            const observer = new ResizeObserver(scheduleMeasure);
-            observer.observe(preview);
-            observer.observe(grid);
-        }
-        window.addEventListener('resize', scheduleMeasure);
-        window.addEventListener('scroll', () => {
-            if (metrics) follow();
-        }, { passive: true });
-        sideBySide.addEventListener('change', scheduleMeasure);
-        measure();
-    }
-
     function init() {
         tabs.forEach(tab => {
             tab.addEventListener('click', () => go(tab.dataset.viewTarget));
@@ -169,7 +109,6 @@
         document.getElementById('btn-go-preview').addEventListener('click', () => go('preview'));
         window.addEventListener('hashchange', () => show(viewFromHash()));
         bindSwipe();
-        bindStickyPreview();
         show(viewFromHash());
     }
 
