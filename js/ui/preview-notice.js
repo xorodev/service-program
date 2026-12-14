@@ -36,7 +36,6 @@
 
         const text = document.createElement('p');
         text.className = 'preview-notice-text';
-        
         const label = document.createElement('strong');
         label.textContent = '*AVISO:';
         text.append(label, ` ${MESSAGE}`);

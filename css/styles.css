@@ -279,6 +279,42 @@ button:not(:disabled):active {
     animation: panel-reveal 250ms ease-out;
 }
 
+@keyframes panel-from-right {
+    from {
+        opacity: 0;
+        transform: translateX(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes panel-from-left {
+    from {
+        opacity: 0;
+        transform: translateX(-28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+#app[data-direction="next"] .view-panel {
+    animation-name: panel-from-right;
+}
+
+#app[data-direction="prev"] .view-panel {
+    animation-name: panel-from-left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view-panel {
+        animation: none !important;
+    }
+}
+
 #app[data-view="edit"] #editor-panel,
 #app[data-view="preview"] #preview-view {
     display: block;
