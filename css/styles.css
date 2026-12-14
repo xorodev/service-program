@@ -135,6 +135,28 @@ button:not(:disabled):active {
     }
 }
 
+.preset-list {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 160ms ease-in, transform 200ms ease-in;
+}
+
+.field-body.has-selection .preset-list,
+.field-body:focus-within .preset-list {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 260ms ease-out 60ms, transform 320ms cubic-bezier(0.16, 1, 0.3, 1) 40ms;
+}
+
+@media (hover: hover) {
+    .field-body > input:hover + .preset-wrap .preset-list,
+    .field-body > .preset-wrap:hover .preset-list {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 260ms ease-out 60ms, transform 320ms cubic-bezier(0.16, 1, 0.3, 1) 40ms;
+    }
+}
+
 .preset-inner {
     min-height: 0;
     overflow: hidden;
@@ -182,8 +204,10 @@ button:not(:disabled):active {
 
 .preset-btn[aria-pressed="true"]::before {
     content: "\2713";
+    display: inline-block;
     margin-right: 6px;
     font-size: 11px;
+    animation: check-pop 280ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes order-flash {
@@ -359,7 +383,7 @@ button:not(:disabled):active {
         animation: none;
     }
 }
-/* Created by: @xorodev (CipherCoreDev). 2026 */
+
 [data-theme] {
     cursor: pointer;
 }
@@ -615,3 +639,135 @@ button:not(:disabled):active {
     pointer-events: none;
     transition: height 0.3s ease, margin-bottom 0.3s ease, padding 0.3s ease, border-width 0.3s ease, opacity 0.2s ease, transform 0.3s ease;
 }
+
+:root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --stagger-step: 30ms;
+}
+
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes check-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes notice-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#app.is-booting .view-panel {
+    animation: none;
+}
+
+#app.is-booting .editor-field {
+    animation: rise-in 420ms var(--ease-out) both;
+    animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step));
+}
+
+#app.is-booting .editor-field:nth-child(1) {
+    --stagger-index: 0;
+}
+
+#app.is-booting .editor-field:nth-child(2) {
+    --stagger-index: 1;
+}
+
+#app.is-booting .editor-field:nth-child(3) {
+    --stagger-index: 2;
+}
+
+#app.is-booting .editor-field:nth-child(4) {
+    --stagger-index: 3;
+}
+
+#app.is-booting .editor-field:nth-child(5) {
+    --stagger-index: 4;
+}
+
+#app.is-booting .editor-field:nth-child(6) {
+    --stagger-index: 5;
+}
+
+#app.is-booting .editor-field:nth-child(7) {
+    --stagger-index: 6;
+}
+
+#app.is-booting .editor-field:nth-child(8) {
+    --stagger-index: 7;
+}
+
+#app.is-booting .editor-field:nth-child(9) {
+    --stagger-index: 8;
+}
+
+#app.is-booting .editor-field:nth-child(10) {
+    --stagger-index: 9;
+}
+
+#app.is-booting .editor-field:nth-child(11) {
+    --stagger-index: 10;
+}
+
+#app.is-booting .editor-field:nth-child(12) {
+    --stagger-index: 11;
+}
+
+#app.is-booting .editor-field:nth-child(13) {
+    --stagger-index: 12;
+}
+
+#app.is-booting .editor-field:nth-child(14) {
+    --stagger-index: 13;
+}
+
+#app.is-booting .editor-field:nth-child(15) {
+    --stagger-index: 14;
+}
+
+.preview-notice:not([hidden]):not(.is-leaving) {
+    animation: notice-in 280ms var(--ease-out);
+}
+
+.mode-details::details-content {
+    opacity: 0;
+    transition: opacity 250ms var(--ease-in-out), content-visibility 250ms allow-discrete;
+}
+
+.mode-details[open]::details-content {
+    opacity: 1;
+}
+
+[data-theme] {
+    transition: box-shadow 200ms ease, filter 200ms ease, transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) {
+    [data-theme]:hover {
+        transform: translateY(-1px);
+    }
+}
+/* Created by: @xorodev (CipherCoreDev). 2026 */

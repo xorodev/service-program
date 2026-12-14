@@ -29,6 +29,8 @@
         [ShareResult.RETRY]: '¡La imagen está lista! Presione en: "Compartir", nuevamente para enviarla.'
     });
 
+    const BOOT_ANIMATION_MS = 1100;
+    const appElement = document.getElementById('app');
     const resetButton = document.getElementById('btn-reset');
     let exporting = false;
 
@@ -174,6 +176,9 @@
     }
 
     programState.init();
+    appElement.classList.add('is-booting');
+    window.setTimeout(() => appElement.classList.remove('is-booting'), BOOT_ANIMATION_MS);
+
     programView.init(programState.snapshot());
     modePicker.init();
     themeManager.apply(programState.snapshot().theme);
