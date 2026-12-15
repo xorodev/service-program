@@ -382,6 +382,12 @@ button:not(:disabled):active {
         display: block !important;
         animation: none;
     }
+
+    #preview-view {
+        position: sticky;
+        top: var(--preview-sticky-top, 16px);
+        will-change: transform;
+    }
 }
 
 [data-theme] {
@@ -789,6 +795,403 @@ button:not(:disabled):active {
 @media (max-width: 430px) {
     .site-credits {
         padding-bottom: 76px;
+    }
+}
+
+.report-fab {
+    position: fixed;
+    left: 16px;
+    bottom: 20px;
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 999px;
+    background-color: rgba(30, 41, 59, 0.95);
+    color: #f0d784;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.report-fab:hover {
+    background-color: #334155;
+    transform: translateY(-2px);
+}
+
+.report-fab:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+    .report-fab {
+        left: 24px;
+    }
+}
+
+html.report-open {
+    overflow: hidden;
+    padding-right: var(--scrollbar-width, 0);
+}
+
+.report-dialog {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 20px;
+    background-color: #1e293b;
+    color: #e2e8f0;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.report-dialog::backdrop {
+    background-color: rgba(2, 6, 23, 0.75);
+}
+
+.report-dialog[open] {
+    animation: report-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.report-dialog[open]::backdrop {
+    animation: report-fade 220ms ease-out;
+}
+
+@keyframes report-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes report-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.report-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 16px 12px 20px;
+    background-color: #1e293b;
+    border-bottom: 1px solid #334155;
+}
+
+.report-header h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f0d784;
+}
+
+.report-header p {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.report-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid #475569;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    transition: background-color 0.2s ease;
+}
+
+.report-close:hover {
+    background-color: #334155;
+}
+
+.report-close:focus-visible,
+.report-send:focus-visible,
+.report-details summary:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+.report-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px 20px;
+}
+
+.report-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    list-style: none;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.report-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.report-steps span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background-color: #d4af37;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.report-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.report-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+}
+
+.report-label em {
+    font-style: normal;
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+.report-dialog select,
+.report-dialog textarea,
+.report-dialog input[type="text"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    background-color: #0f172a;
+    color: #f1f5f9;
+    font: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.report-dialog textarea::placeholder,
+.report-dialog input::placeholder {
+    color: #64748b;
+}
+
+.report-dialog select:focus,
+.report-dialog textarea:focus,
+.report-dialog input[type="text"]:focus {
+    outline: none;
+    border-color: #d4af37;
+    box-shadow: 0 0 0 1px #d4af37;
+}
+
+.report-dialog textarea[aria-invalid="true"] {
+    border-color: #f87171;
+    box-shadow: 0 0 0 1px #f87171;
+}
+
+.report-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.report-meta [data-tone="error"] {
+    color: #fca5a5;
+}
+
+.report-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cbd5e1;
+}
+
+.report-check input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: #d4af37;
+}
+
+.report-details {
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background-color: #0f172a;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.report-details[hidden] {
+    display: none;
+}
+
+.report-details summary {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.report-details p {
+    padding: 0 12px 8px;
+    line-height: 1.45;
+}
+
+.report-details pre {
+    max-height: 200px;
+    margin: 0 12px 12px;
+    padding: 10px;
+    overflow: auto;
+    border-radius: 8px;
+    background-color: #020617;
+    color: #cbd5e1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.report-send-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 4px;
+    border-top: 1px solid #334155;
+}
+
+.report-send-title {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #f0d784;
+}
+
+.report-send-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.report-send {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 700;
+    transition: filter 0.2s ease, background-color 0.2s ease;
+}
+
+.report-send:hover {
+    filter: brightness(1.1);
+}
+
+.report-send--mail {
+    background-color: #d4af37;
+    color: #0f172a;
+}
+
+.report-send--whatsapp {
+    background-color: #059669;
+    color: #ffffff;
+}
+
+.report-send--sms {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+.report-send--copy {
+    background-color: transparent;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+.report-status {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border-left: 4px solid #d4af37;
+    background-color: #0f172a;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #cbd5e1;
+}
+
+.report-status[hidden] {
+    display: none;
+}
+
+.report-status strong {
+    font-size: 13px;
+    color: #f1f5f9;
+}
+
+.report-status[data-tone="success"] {
+    border-left-color: #10b981;
+}
+
+.report-status[data-tone="error"] {
+    border-left-color: #f87171;
+}
+
+.report-contact {
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+    color: #94a3b8;
+}
+
+.report-contact a {
+    color: #f0d784;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+@media (max-width: 479px) {
+    .report-send-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .report-dialog[open],
+    .report-dialog[open]::backdrop {
+        animation: none;
+    }
+
+    .report-fab {
+        transition: none;
     }
 }
 /* Created by: @xorodev (CipherCoreDev). 2026 */

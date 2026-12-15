@@ -11,6 +11,7 @@
         viewSwitcher,
         previewNotice,
         backToTop,
+        report,
         toast,
         clipboard,
         shareText,
@@ -224,6 +225,7 @@
     viewSwitcher.init();
     previewNotice?.init();
     backToTop?.init();
+    report?.init({ getSnapshot: programState.snapshot, getWeekday: programState.getWeekday });
     scheduleDateRefresh();
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
