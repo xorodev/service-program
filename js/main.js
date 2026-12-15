@@ -197,8 +197,15 @@
 
     programState.init();
     renderCredits();
-    appElement.classList.add('is-booting');
-    window.setTimeout(() => appElement.classList.remove('is-booting'), BOOT_ANIMATION_MS);
+    const startBootAnimation = () => {
+        appElement.classList.add('is-booting');
+        window.setTimeout(() => appElement.classList.remove('is-booting'), BOOT_ANIMATION_MS);
+    };
+    if (ServiceProgram.loader) {
+        ServiceProgram.loader.onReveal(startBootAnimation);
+    } else {
+        startBootAnimation();
+    }
 
     programView.init(programState.snapshot());
     modePicker.init();
