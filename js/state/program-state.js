@@ -3,17 +3,19 @@
 
     const { FIELDS, DEFAULT_ORDER } = ServiceProgram.programConfig;
     const { sanitizeValue } = ServiceProgram.textUtils;
-    const { isValidIsoDate, isPastDate, getNextSaturdayIso } = ServiceProgram.dateUtils;
+    const { DEFAULT_WEEKDAY, isValidIsoDate, isValidWeekday, isPastDate, getNextWeekdayIso } = ServiceProgram.dateUtils;
     const { DEFAULT_THEME, THEMES } = ServiceProgram.themeConfig;
     const { storage } = ServiceProgram;
 
     const values = {};
-    let date = getNextSaturdayIso();
+    let weekday = DEFAULT_WEEKDAY;
+    let date = getNextWeekdayIso(weekday);
     let theme = DEFAULT_THEME;
     let order = [...DEFAULT_ORDER];
 
     function applyDefaults() {
-        date = getNextSaturdayIso();
+        weekday = DEFAULT_WEEKDAY;
+        date = getNextWeekdayIso(weekday);
         order = [...DEFAULT_ORDER];
         FIELDS.forEach(field => {
             values[field.id] = '';
@@ -38,6 +40,10 @@
     function restore() {
         const saved = storage.read();
         if (!isPlainObject(saved)) return;
+        if (isValidWeekday(saved.weekday)) {
+            weekday = saved.weekday;
+            date = getNextWeekdayIso(weekday);
+        }
         if (typeof saved.date === 'string' && isValidIsoDate(saved.date) && !isPastDate(saved.date)) {
             date = saved.date;
         }
@@ -57,7 +63,7 @@
     }
 
     function persist() {
-        storage.write({ date, theme, order, values });
+        storage.write({ date, weekday, theme, order, values });
     }
 
     function init() {
@@ -66,7 +72,8 @@
     }
 
     function isDefault() {
-        return date === getNextSaturdayIso() &&
+        return weekday === DEFAULT_WEEKDAY &&
+            date === getNextWeekdayIso(DEFAULT_WEEKDAY) &&
             order.every((id, index) => id === DEFAULT_ORDER[index]) &&
             FIELDS.every(field => values[field.id] === '');
     }
@@ -88,9 +95,21 @@
         return true;
     }
 
+    function getWeekday() {
+        return weekday;
+    }
+
+    function setWeekday(value) {
+        if (!isValidWeekday(value)) return false;
+        weekday = value;
+        date = getNextWeekdayIso(weekday);
+        persist();
+        return true;
+    }
+
     function refreshDate() {
         if (!isPastDate(date)) return false;
-        date = getNextSaturdayIso();
+        date = getNextWeekdayIso(weekday);
         persist();
         return true;
     }
@@ -116,6 +135,6 @@
         persist();
     }
 
-    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, setTheme, moveField, refreshDate, reset });
+    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

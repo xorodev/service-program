@@ -105,12 +105,21 @@
         updateResetButton();
     }
 
+    function handleWeekdayChange(weekday) {
+        if (!programState.setWeekday(weekday)) return;
+        const { date } = programState.snapshot();
+        programView.renderDate(date);
+        editor.renderDate(date);
+        updateResetButton();
+        toast.show(`¡El día del servicio ahora es ${dateUtils.WEEKDAYS[weekday].toLocaleLowerCase('es')}!`);
+    }
+
     function handleReset() {
         if (!window.confirm('¿Desea restablecer todos los valores del programa?')) return;
         programState.reset();
         const snapshot = programState.snapshot();
         programView.render(snapshot);
-        editor.sync(snapshot);
+        editor.sync(snapshot, programState.getWeekday());
         updateResetButton();
         toast.show('¡Los valores se restablecieron correctamente!');
     }
@@ -196,8 +205,10 @@
     themeManager.apply(programState.snapshot().theme);
     editor.init({
         getSnapshot: programState.snapshot,
+        getWeekday: programState.getWeekday,
         onValueChange: handleValueChange,
         onDateChange: handleDateChange,
+        onWeekdayChange: handleWeekdayChange,
         onMove: handleMove,
         onReset: handleReset
     });

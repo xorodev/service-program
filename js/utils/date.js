@@ -5,7 +5,7 @@
     const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
     const MONTH_ABBREVIATIONS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
     const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-    const SATURDAY = 6;
+    const DEFAULT_WEEKDAY = 6;
     const DAYS_PER_WEEK = 7;
     const CUTOFF_HOUR = 23;
     const CUTOFF_MINUTE = 59;
@@ -42,10 +42,14 @@
         return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (afterCutoff ? 1 : 0));
     }
 
-    function getNextSaturdayIso(now = new Date()) {
+    function isValidWeekday(value) {
+        return Number.isInteger(value) && value >= 0 && value < DAYS_PER_WEEK;
+    }
+
+    function getNextWeekdayIso(weekday = DEFAULT_WEEKDAY, now = new Date()) {
         const today = getEffectiveToday(now);
-        const daysUntilSaturday = (SATURDAY - today.getDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-        return toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysUntilSaturday));
+        const daysUntilWeekday = (weekday - today.getDay() + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+        return toIsoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + daysUntilWeekday));
     }
 
     function isPastDate(iso, now = new Date()) {
@@ -68,6 +72,6 @@
         return `Programa_${date.getDate()}_${MONTH_ABBREVIATIONS[date.getMonth()]}`;
     }
 
-    ServiceProgram.dateUtils = Object.freeze({ isValidIsoDate, isPastDate, getNextSaturdayIso, msUntilNextCutoff, formatLongDate, buildFileLabel });
+    ServiceProgram.dateUtils = Object.freeze({ WEEKDAYS, DEFAULT_WEEKDAY, isValidIsoDate, isValidWeekday, isPastDate, getNextWeekdayIso, msUntilNextCutoff, formatLongDate, buildFileLabel });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

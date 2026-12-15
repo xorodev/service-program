@@ -19,6 +19,7 @@
     const NOTICE_DURATION_MS = 2200;
 
     const dateInput = document.getElementById('date-input');
+    const weekdaySelect = document.getElementById('weekday-select');
     const fieldsContainer = document.getElementById('editor-fields');
     const resetButton = document.getElementById('btn-reset');
     const controls = new Map();
@@ -210,9 +211,14 @@
         dateInput.value = iso;
     }
 
-    function sync(snapshot) {
+    function renderWeekday(weekday) {
+        weekdaySelect.value = String(weekday);
+    }
+
+    function sync(snapshot, weekday) {
         renderOrder(snapshot.order);
         dateInput.value = snapshot.date;
+        if (weekday !== undefined) renderWeekday(weekday);
         FIELDS.forEach(field => {
             const control = controls.get(field.id);
             control.input.value = snapshot.values[field.id];
@@ -221,7 +227,7 @@
         });
     }
 
-    function init({ getSnapshot, onValueChange, onDateChange, onMove, onReset }) {
+    function init({ getSnapshot, getWeekday, onValueChange, onDateChange, onWeekdayChange, onMove, onReset }) {
         fieldsContainer.replaceChildren(...FIELDS.map(field => createField(field, onValueChange, onMove)));
         dateInput.addEventListener('input', () => {
             if (dateInput.value) onDateChange(dateInput.value);
@@ -229,10 +235,11 @@
         dateInput.addEventListener('blur', () => {
             dateInput.value = getSnapshot().date;
         });
+        weekdaySelect.addEventListener('change', () => onWeekdayChange(Number(weekdaySelect.value)));
         resetButton.addEventListener('click', onReset);
-        sync(getSnapshot());
+        sync(getSnapshot(), getWeekday());
     }
 
-    ServiceProgram.editor = Object.freeze({ init, sync, renderDate, renderOrder });
+    ServiceProgram.editor = Object.freeze({ init, sync, renderDate, renderWeekday, renderOrder });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

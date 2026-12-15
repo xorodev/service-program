@@ -42,7 +42,21 @@
                     <input type="date" id="date-input" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all">
                 </div>
 
-                <p class="text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> Escriba un nombre (solo letras, puntos y comas) o toque un apartado para ver sus opciones rápidas. Use las flechas para subir o bajar su posición en la imagen.</p>
+                <div>
+                    <label for="weekday-select" class="block mb-1 text-xs font-semibold text-slate-300">Día del servicio:</label>
+                    <select id="weekday-select" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all">
+                        <option value="0">Domingo</option>
+                        <option value="1">Lunes</option>
+                        <option value="2">Martes</option>
+                        <option value="3">Miércoles</option>
+                        <option value="4">Jueves</option>
+                        <option value="5">Viernes</option>
+                        <option value="6" selected>Sábado</option>
+                    </select>
+                    <p class="mt-1 text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> Este apartado indica en qué día de la semana se celebra su servicio y sirve para calcular la fecha automática del programa. Por defecto es sábado. Si su servicio es otro día, elíjalo aquí y la fecha pasará al próximo día elegido; después de las 11:59 p. m. de ese día se actualizará de forma automática a la semana siguiente. También puede ajustar la fecha manualmente en el campo de arriba.</p>
+                </div>
+
+                <p class="text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> Escriba un nombre (solo letras, puntos y comas) o toque un apartado para ver sus opciones rápidas. Utiilice las flechas para subir o bajar su posición en la imagen.</p>
                 <p id="order-status" role="status" class="sr-only"></p>
 
                 <div id="editor-fields" class="grid grid-cols-1 gap-3"></div>
