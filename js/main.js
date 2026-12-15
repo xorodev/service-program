@@ -12,6 +12,7 @@
         previewNotice,
         backToTop,
         report,
+        connectionNotice,
         toast,
         clipboard,
         shareText,
@@ -226,6 +227,7 @@
     previewNotice?.init();
     backToTop?.init();
     report?.init({ getSnapshot: programState.snapshot, getWeekday: programState.getWeekday });
+    connectionNotice?.init();
     scheduleDateRefresh();
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;

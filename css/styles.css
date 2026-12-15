@@ -1194,4 +1194,113 @@ html.report-open {
         transition: none;
     }
 }
+
+.connection-notice {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    z-index: 60;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: min(calc(100vw - 24px), 520px);
+    padding: 12px 12px 12px 14px;
+    border: 1px solid #334155;
+    border-left: 4px solid #f87171;
+    border-radius: 14px;
+    background-color: rgba(15, 23, 42, 0.97);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    color: #e2e8f0;
+    opacity: 0;
+    transform: translate(-50%, -14px);
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.connection-notice[hidden] {
+    display: none;
+}
+
+.connection-notice.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.connection-notice[data-state="checking"] {
+    border-left-color: #fbbf24;
+}
+
+.connection-notice[data-state="online"] {
+    border-left-color: #10b981;
+}
+
+.connection-notice-icon {
+    flex: none;
+    margin-top: 1px;
+    color: #f87171;
+}
+
+.connection-notice[data-state="checking"] .connection-notice-icon {
+    color: #fbbf24;
+    animation: connection-spin 0.9s linear infinite;
+}
+
+.connection-notice[data-state="online"] .connection-notice-icon {
+    color: #34d399;
+}
+
+.connection-notice-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.connection-notice-text strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f1f5f9;
+}
+
+.connection-notice-text span {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #cbd5e1;
+}
+
+.connection-notice-close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: #94a3b8;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.connection-notice-close:hover {
+    background-color: #334155;
+    color: #f1f5f9;
+}
+
+.connection-notice-close:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+@keyframes connection-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .connection-notice {
+        transition: opacity 0.01s;
+    }
+
+    .connection-notice[data-state="checking"] .connection-notice-icon {
+        animation: none;
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */
