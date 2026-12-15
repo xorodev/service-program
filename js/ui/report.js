@@ -116,7 +116,7 @@
         lines.push(
             ['Agente de usuario', nav.userAgent, true],
             ['Procesadores', nav.hardwareConcurrency ? String(nav.hardwareConcurrency) : 'No disponible', false],
-            ['Memoria aproximada', nav.deviceMemory ? `${nav.deviceMemory} GB` : 'No disponible', false],
+            ['Memoria aproximada', nav.deviceMemory ? `${nav.deviceMemory}GB` : 'No disponible', false],
             ['Pantalla táctil', `${yesNo(nav.maxTouchPoints > 0)} (${nav.maxTouchPoints} ${nav.maxTouchPoints === 1 ? 'punto' : 'puntos'})`, false],
             ['Puntero principal', media('(pointer: coarse)') ? 'Táctil (dedo)' : 'Preciso (ratón)', false]
         );
@@ -171,7 +171,7 @@
             ['Conexión segura (HTTPS)', yesNo(window.isSecureContext), false],
             ['Versión de la página', document.lastModified || 'No disponible', false],
             ['Dirección', `${window.location.origin === 'null' ? 'archivo local' : window.location.origin}${window.location.pathname}`, false],
-            ['Tiempo desde que abrió la página', `${Math.round(performance.now() / 1000)} s`, false]
+            ['Tiempo desde que abrió la página', `${Math.round(performance.now() / 1000)}s`, false]
         ];
     }
 
@@ -357,7 +357,7 @@
         showStatus(
             'error',
             'No se pudo copiar automáticamente',
-            'Abra “Ver exactamente qué detalles se enviarán”, copie el texto manualmente y péguelo junto a su descripción en un correo o mensaje.'
+            'Abra “Ver exactamente qué detalles se enviarán”, copie el texto manualmente y péguelo junto a su descripción en un correo o mensaje (WhatsApp o SMS).'
         );
     }
 
@@ -394,12 +394,12 @@
                     <textarea id="report-expected" rows="2" maxlength="${MAX_OPTIONAL}" placeholder="Ejemplo: que la imagen se descargara en mi teléfono."></textarea>
                 </label>
                 <label class="report-field">
-                    <span class="report-label">Pasos para repetirlo <em>(opcional)</em></span>
+                    <span class="report-label">Pasos para repetir la falla que tuvo <em>(opcional)</em></span>
                     <textarea id="report-steps" rows="3" maxlength="${MAX_OPTIONAL}" placeholder="1. Escribí los nombres. 2. Cambié el tema a Azul. 3. Presioné “Descargar imagen”."></textarea>
                 </label>
                 <label class="report-field">
-                    <span class="report-label">Su nombre completo <em>(opcional, para saber con quién hablar)</em></span>
-                    <input id="report-name" type="text" maxlength="${MAX_NAME}" autocomplete="name" placeholder="Ejemplo: Ana">
+                    <span class="report-label">Su nombre y apellido <em>(opcional, es para saber con quién hablar)</em></span>
+                    <input id="report-name" type="text" maxlength="${MAX_NAME}" autocomplete="name" placeholder="Ejemplo: Ana García">
                 </label>
                 <label class="report-check">
                     <input id="report-include-tech" type="checkbox" checked>
@@ -450,7 +450,7 @@
         button.setAttribute('aria-label', 'Reportar un problema');
         button.setAttribute('aria-haspopup', 'dialog');
         button.title = 'Reportar un problema';
-        button.innerHTML = '<svg class="icon w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 21 12z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>';
+        button.innerHTML = '<svg class="icon w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.3L2.8 17.4a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"></path><path d="M12 9.5v4"></path><path d="M12 17h.01"></path></svg>';
         return button;
     }
 
