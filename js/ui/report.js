@@ -476,7 +476,7 @@
         dialog.showModal();
         elements.status.hidden = true;
         elements.preview.textContent = 'Recopilando detalles…';
-        elements.description.focus();
+        // elements.description.focus();
         highEntropy = await readHighEntropy();
         refreshPreview();
     }
