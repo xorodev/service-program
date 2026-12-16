@@ -114,7 +114,7 @@
             large: Object.freeze({ label: 'Grande', px: 76 }),
             custom: Object.freeze({ label: 'Personalizado', px: null })
         }),
-        LOGO_SIZE_LIMITS: Object.freeze({ MIN_PX: 44, MAX_PX: 76, STEP_PX: 1, DEFAULT_CUSTOM_PX: 60 }),
+        LOGO_SIZE_LIMITS: Object.freeze({ MIN_PX: 44, MAX_PX: 128, STEP_PX: 1, DEFAULT_CUSTOM_PX: 60 }),
         DEFAULT_LOGO_SIZE: 'small',
         LOGO_BORDER: Object.freeze({
             MODES: Object.freeze({ THEME: 'theme', DOMINANT: 'dominant', CUSTOM: 'custom' }),
