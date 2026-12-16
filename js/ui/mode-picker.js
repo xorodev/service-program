@@ -3,7 +3,6 @@
 
     const { THEMES, GROUP_LABELS, MODE_ORDER } = ServiceProgram.themeConfig;
 
-    const PREFERENCES_KEY = 'service-program:ui-v1';
     const WIDE_QUERY = '(min-width: 640px)';
 
     const CHIP_CLASS = 'mode-chip inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border text-xs font-semibold leading-none transition-all';
@@ -23,8 +22,7 @@
 
     function readWidePreference() {
         try {
-            const saved = JSON.parse(window.localStorage.getItem(PREFERENCES_KEY));
-            const open = saved && typeof saved === 'object' ? saved.modesOpen?.wide : null;
+            const open = ServiceProgram.uiPrefs.read().modesOpen?.wide;
             return typeof open === 'boolean' ? open : null;
         } catch (error) {
             return null;
@@ -32,11 +30,7 @@
     }
 
     function writeWidePreference(open) {
-        try {
-            window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify({ modesOpen: { wide: open } }));
-        } catch (error) {
-            console.warn('Interface preferences could not be stored:', error);
-        }
+        ServiceProgram.uiPrefs.set('modesOpen', { wide: open });
     }
 
     function bindDetails(details) {

@@ -1,12 +1,16 @@
 (() => {
     'use strict';
 
-    const HASHES = Object.freeze({ edit: '#/edit', preview: '#/preview' });
+    const HASHES = Object.freeze({ config: '#/config', edit: '#/edit', preview: '#/preview' });
     const LEGACY_PREVIEW_HASH = '#/vista-previa';
-    const ORDER = ['edit', 'preview'];
+    const ORDER = ['config', 'edit', 'preview'];
+    const DEFAULT_VIEW = 'preview';
+    const WIDE_SCROLL_KEY = 'wide';
+    const SCROLL_SAVE_DELAY_MS = 200;
 
     const DRAG_START_PX = 10;
     const DRAG_INTENT_RATIO = 1.2;
+    const DIRECTION_FLIP_PX = 8;
     const COMMIT_RATIO = 0.28;
     const COMMIT_VELOCITY_PX_PER_MS = 0.5;
     const MIN_FLICK_PX = 24;
@@ -18,20 +22,51 @@
     const SWIPE_IGNORED_TARGETS = 'input, textarea, select, [contenteditable="true"], [data-no-swipe]';
     const SIDE_BY_SIDE_QUERY = '(min-width: 1000px)';
 
+    const { uiPrefs } = ServiceProgram;
     const app = document.getElementById('app');
     const tabs = [...document.querySelectorAll('[data-view-target]')];
-    const scrollPositions = { edit: 0, preview: 0 };
-    let current = 'edit';
+    const sideBySide = window.matchMedia(SIDE_BY_SIDE_QUERY);
+    const scrollPositions = { config: 0, edit: 0, preview: 0, [WIDE_SCROLL_KEY]: 0 };
+    let current = DEFAULT_VIEW;
+    let fallbackView = DEFAULT_VIEW;
+    let saveTimer = null;
+    let userInteracted = false;
+
+    function readSavedState() {
+        const saved = uiPrefs.read();
+        const view = ORDER.includes(saved.view) ? saved.view : null;
+        Object.keys(scrollPositions).forEach(key => {
+            const value = saved.scroll?.[key];
+            if (Number.isFinite(value) && value >= 0) scrollPositions[key] = value;
+        });
+        return view;
+    }
 
     function viewFromHash() {
         const { hash } = window.location;
-        return hash === HASHES.preview || hash === LEGACY_PREVIEW_HASH ? 'preview' : 'edit';
+        if (hash === LEGACY_PREVIEW_HASH) return 'preview';
+        return ORDER.find(view => HASHES[view] === hash) || null;
+    }
+
+    function scrollKey() {
+        return sideBySide.matches ? WIDE_SCROLL_KEY : current;
+    }
+
+    function persist() {
+        window.clearTimeout(saveTimer);
+        saveTimer = null;
+        uiPrefs.merge({ view: current, scroll: { ...scrollPositions } });
+    }
+
+    function recordScroll() {
+        scrollPositions[scrollKey()] = Math.max(0, Math.round(window.scrollY));
+        if (saveTimer === null) saveTimer = window.setTimeout(persist, SCROLL_SAVE_DELAY_MS);
     }
 
     function show(view) {
         const changed = view !== current;
         if (changed) {
-            scrollPositions[current] = window.scrollY;
+            if (!sideBySide.matches) scrollPositions[current] = Math.round(window.scrollY);
             app.dataset.direction = ORDER.indexOf(view) > ORDER.indexOf(current) ? 'next' : 'prev';
             current = view;
         }
@@ -41,7 +76,10 @@
             tab.setAttribute('aria-selected', String(selected));
             tab.tabIndex = selected ? 0 : -1;
         });
-        if (changed) window.scrollTo(0, scrollPositions[view]);
+        if (changed) {
+            window.scrollTo(0, scrollPositions[view]);
+            persist();
+        }
     }
 
     function go(view) {
@@ -77,9 +115,9 @@
     }
 
     function bindSwipe() {
-        const sideBySide = window.matchMedia(SIDE_BY_SIDE_QUERY);
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const panels = {
+            config: document.getElementById('settings-panel'),
             edit: document.getElementById('editor-panel'),
             preview: document.getElementById('preview-view')
         };
@@ -89,38 +127,50 @@
         function applyTransforms() {
             const g = gesture;
             g.frame = null;
-            const valid = g.dx * g.sign > 0;
+            const valid = g.target !== null && g.dx * g.sign > 0;
             const x = valid ? g.dx : g.dx * EDGE_RESISTANCE;
-            const incomingX = -g.sign * (g.width + PANEL_GAP_PX) + (valid ? g.dx : 0);
             g.outgoing.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
-            g.incoming.style.transform = `translate3d(${incomingX.toFixed(1)}px, ${g.offsetY}px, 0)`;
+            if (g.incoming) {
+                const incomingX = -g.sign * (g.width + PANEL_GAP_PX) + (valid ? g.dx : 0);
+                g.incoming.style.transform = `translate3d(${incomingX.toFixed(1)}px, ${g.offsetY}px, 0)`;
+            }
         }
 
         function scheduleRender() {
             if (gesture.frame === null) gesture.frame = window.requestAnimationFrame(applyTransforms);
         }
 
-        function beginDrag() {
-            const target = ORDER.find(view => view !== current);
-            const outgoing = panels[current];
-            const incoming = panels[target];
+        function bindTarget(sign) {
+            const g = gesture;
+            if (g.incoming) {
+                g.incoming.style.removeProperty('transform');
+                g.incoming.classList.remove('is-incoming');
+            }
+            g.sign = sign;
+            g.target = ORDER[ORDER.indexOf(current) - sign] || null;
+            g.incoming = g.target ? panels[g.target] : null;
+            g.offsetY = g.target ? Math.round(window.scrollY - scrollPositions[g.target]) : 0;
+            if (g.incoming) g.incoming.classList.add('is-incoming');
+        }
+
+        function beginDrag(dx) {
             gesture.state = 'dragging';
-            gesture.target = target;
-            gesture.sign = ORDER.indexOf(target) > ORDER.indexOf(current) ? -1 : 1;
-            gesture.outgoing = outgoing;
-            gesture.incoming = incoming;
-            gesture.width = outgoing.offsetWidth;
-            gesture.offsetY = Math.round(window.scrollY - scrollPositions[target]);
+            gesture.outgoing = panels[current];
+            gesture.incoming = null;
+            gesture.width = gesture.outgoing.offsetWidth;
             gesture.frame = null;
-            incoming.classList.add('is-incoming');
             app.classList.add('is-dragging');
+            bindTarget(dx < 0 ? -1 : 1);
             applyTransforms();
         }
 
         function cleanup() {
             const { outgoing, incoming } = gesture;
-            [outgoing, incoming].forEach(panel => panel.style.removeProperty('transform'));
-            incoming.classList.remove('is-incoming');
+            outgoing.style.removeProperty('transform');
+            if (incoming) {
+                incoming.style.removeProperty('transform');
+                incoming.classList.remove('is-incoming');
+            }
             app.classList.remove('is-dragging', 'is-settling');
         }
 
@@ -129,7 +179,7 @@
             gesture.finished = true;
             window.clearTimeout(gesture.timer);
             const { target } = gesture;
-            if (commit) {
+            if (commit && target) {
                 app.classList.add('no-panel-animation');
                 cleanup();
                 go(target);
@@ -141,8 +191,9 @@
             settling = false;
         }
 
-        function settle(commit) {
+        function settle(wantsCommit) {
             const g = gesture;
+            const commit = wantsCommit && g.target !== null;
             if (g.frame !== null) window.cancelAnimationFrame(g.frame);
             g.frame = null;
             settling = true;
@@ -154,7 +205,7 @@
             const outX = commit ? g.sign * (g.width + PANEL_GAP_PX) : 0;
             const inX = commit ? 0 : -g.sign * (g.width + PANEL_GAP_PX);
             g.outgoing.style.transform = `translate3d(${outX}px, 0, 0)`;
-            g.incoming.style.transform = `translate3d(${inX}px, ${g.offsetY}px, 0)`;
+            if (g.incoming) g.incoming.style.transform = `translate3d(${inX}px, ${g.offsetY}px, 0)`;
             g.outgoing.addEventListener('transitionend', () => finish(commit), { once: true });
             g.timer = window.setTimeout(() => finish(commit), SETTLE_MS + SETTLE_SAFETY_MS);
         }
@@ -195,7 +246,9 @@
                     gesture = null;
                     return;
                 }
-                beginDrag();
+                beginDrag(dx);
+            } else if (Math.abs(dx) > DIRECTION_FLIP_PX && (dx < 0 ? -1 : 1) !== gesture.sign) {
+                bindTarget(dx < 0 ? -1 : 1);
             }
             const elapsed = event.timeStamp - gesture.lastTime;
             if (elapsed > 0) {
@@ -208,7 +261,7 @@
             scheduleRender();
         }, { passive: true });
 
-        document.addEventListener('touchend', event => {
+        document.addEventListener('touchend', () => {
             if (!gesture || settling) return;
             if (gesture.state !== 'dragging') {
                 gesture = null;
@@ -226,15 +279,41 @@
         }, { passive: true });
     }
 
+    function restoreScroll() {
+        if (!userInteracted) window.scrollTo(0, scrollPositions[scrollKey()]);
+    }
+
+    function bindPersistence() {
+        window.addEventListener('scroll', recordScroll, { passive: true });
+        ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(type => {
+            window.addEventListener(type, () => {
+                userInteracted = true;
+            }, { once: true, passive: true, capture: true });
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') persist();
+        });
+        window.addEventListener('pagehide', persist);
+        if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+        restoreScroll();
+        if (document.readyState !== 'complete') window.addEventListener('load', restoreScroll, { once: true });
+        if (document.fonts) document.fonts.ready.then(restoreScroll);
+        ServiceProgram.loader?.onReveal?.(restoreScroll);
+    }
+
     function init() {
         tabs.forEach(tab => {
             tab.addEventListener('click', () => go(tab.dataset.viewTarget));
             tab.addEventListener('keydown', handleKeydown);
         });
         document.getElementById('btn-go-preview').addEventListener('click', () => go('preview'));
-        window.addEventListener('hashchange', () => show(viewFromHash()));
+        document.getElementById('btn-go-edit').addEventListener('click', () => go('edit'));
+        window.addEventListener('hashchange', () => show(viewFromHash() || fallbackView));
         bindSwipe();
-        show(viewFromHash());
+        fallbackView = readSavedState() || DEFAULT_VIEW;
+        current = viewFromHash() || fallbackView;
+        show(current);
+        bindPersistence();
     }
 
     ServiceProgram.viewSwitcher = Object.freeze({ init });

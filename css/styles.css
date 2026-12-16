@@ -249,7 +249,7 @@ button:not(:disabled):active {
     top: 12px;
     z-index: 40;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     width: 100%;
     max-width: 28rem;
@@ -271,11 +271,26 @@ button:not(:disabled):active {
     min-height: 42px;
     border-radius: 12px;
     color: #cbd5e1;
+    padding: 0 4px;
     font-size: 13px;
     font-weight: 700;
     line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
     transition: background-color 150ms ease, color 150ms ease;
+}
+
+.view-tab svg {
+    flex: none;
+}
+
+@media (max-width: 460px) {
+    .view-tab {
+        flex-direction: column;
+        gap: 5px;
+        min-height: 52px;
+        font-size: 11.5px;
+    }
 }
 
 .view-tab:hover {
@@ -339,6 +354,7 @@ button:not(:disabled):active {
     }
 }
 
+#app[data-view="config"] #settings-panel,
 #app[data-view="edit"] #editor-panel,
 #app[data-view="preview"] #preview-view {
     display: block;
@@ -383,7 +399,19 @@ button:not(:disabled):active {
         animation: none;
     }
 
+    #settings-panel {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #editor-panel {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
     #preview-view {
+        grid-column: 2;
+        grid-row: 1 / span 2;
         position: sticky;
         top: var(--preview-sticky-top, 16px);
         will-change: transform;
@@ -1341,8 +1369,11 @@ html.cropper-open {
 .brand-group {
     display: grid;
     gap: 16px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #334155;
+}
+
+.brand-group > * + * {
+    padding-top: 16px;
+    border-top: 1px solid #334155;
 }
 
 .brand-row {
