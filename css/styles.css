@@ -1303,4 +1303,37 @@ html.report-open {
         animation: none;
     }
 }
+
+@media (max-width: 999px) {
+    body {
+        touch-action: pan-y pinch-zoom;
+    }
+
+    #app.is-dragging {
+        position: relative;
+        overflow-x: clip;
+    }
+
+    #app.is-dragging .view-panel {
+        pointer-events: none;
+        will-change: transform;
+        animation: none;
+    }
+
+    #app.is-dragging .view-panel.is-incoming {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    #app.is-settling .view-panel {
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #app.no-panel-animation .view-panel {
+        animation: none;
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */
