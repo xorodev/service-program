@@ -120,6 +120,27 @@
                         <p id="logo-hint" class="mt-1 text-[11px] text-slate-400" role="status"></p>
                         <p class="mt-1 text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> La opción «Del tema» utiliza el logotipo que trae cada diseño. La opción «Personalizado» utiliza su propia imagen en todos los temas (formatos aceptados: JPG, PNG, WEBP, GIF, BMP, AVIF o SVG; resolución mínima de 64×64px y tamaño máximo de 10MB). Antes de guardarla podrá moverla, acercarla y girarla dentro de un círculo. La opción «Restablecer» elimina su imagen y vuelve al logotipo del tema elegido.</p>
                     </div>
+
+                    <div>
+                        <div class="brand-row">
+                            <span id="logo-size-label" class="text-xs font-semibold text-slate-300">Tamaño del círculo:</span>
+                            <button type="button" id="btn-reset-logo-size" class="mini-reset-btn" title="Volver al tamaño predeterminado"><svg class="icon w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg><span>¡Restablecer tamaño!</span></button>
+                        </div>
+                        <div class="logo-choice logo-choice-four" role="group" aria-labelledby="logo-size-label">
+                            <button type="button" data-logo-size="small" aria-pressed="true"></button>
+                            <button type="button" data-logo-size="medium" aria-pressed="false"></button>
+                            <button type="button" data-logo-size="large" aria-pressed="false"></button>
+                            <button type="button" data-logo-size="custom" aria-pressed="false"></button>
+                        </div>
+                        <div id="logo-size-custom" class="logo-size-custom" hidden>
+                            <button type="button" id="btn-logo-size-minus" class="cropper-icon-btn" aria-label="Reducir el tamaño del círculo"><svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+                            <input type="range" id="logo-size-range" aria-label="Tamaño del círculo en píxeles" value="60">
+                            <button type="button" id="btn-logo-size-plus" class="cropper-icon-btn" aria-label="Aumentar el tamaño del círculo"><svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+                            <output id="logo-size-output" for="logo-size-range">60px</output>
+                        </div>
+                        <p id="logo-size-hint" class="mt-1 text-[11px] text-slate-400" role="status"></p>
+                        <p class="mt-1 text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> Este apartado cambia únicamente el tamaño del círculo del logotipo; el diseño de cada tema se mantiene igual. Puede elegir entre tres tamaños fijos (Pequeño, Mediano y Grande) o la opción «Personalizado» para ajustarlo con el control deslizante. El mínimo es de 44px (Pequeño, el predeterminado) y el máximo de 76px (Grande), para que la imagen siempre se vea equilibrada y centrada junto al título, tanto en la vista previa como en la imagen final.</p>
+                    </div>
                 </div>
 
                 <div>

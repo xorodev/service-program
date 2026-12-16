@@ -2,6 +2,8 @@
     'use strict';
 
     const { THEMES } = ServiceProgram.themeConfig;
+    const { LOGO_SIZES, DEFAULT_LOGO_SIZE, LOGO_SIZE_LIMITS } = ServiceProgram.programConfig;
+    const { MIN_PX, MAX_PX, STEP_PX } = LOGO_SIZE_LIMITS;
     const { logoCropper } = ServiceProgram;
 
     const SIZE_CLASS_PATTERN = /\b(w-11|h-11|mb-2)\b/g;
@@ -18,6 +20,14 @@
     const fileInput = document.getElementById('logo-file');
     const hint = document.getElementById('logo-hint');
     const panel = document.getElementById('logo-panel');
+    const sizeButtons = [...document.querySelectorAll('button[data-logo-size]')];
+    const sizeReset = document.getElementById('btn-reset-logo-size');
+    const sizeHint = document.getElementById('logo-size-hint');
+    const sizeCustom = document.getElementById('logo-size-custom');
+    const sizeRange = document.getElementById('logo-size-range');
+    const sizeOutput = document.getElementById('logo-size-output');
+    const sizeMinus = document.getElementById('btn-logo-size-minus');
+    const sizePlus = document.getElementById('btn-logo-size-plus');
 
     let handlers = null;
     let busy = false;
@@ -43,11 +53,33 @@
         });
         uploadLabel.textContent = custom ? 'Cambiar imagen' : 'Subir imagen';
         resetButton.disabled = !useCustom;
+        renderSize();
         hint.textContent = useCustom
             ? '¡Logotipo personalizado activo en todos los temas!'
             : custom
                 ? `Utilizando el logotipo del tema ${themeName()}. Su imagen guardada sigue disponible en la opción «Personalizado».`
                 : `Utilizando el logotipo del tema ${themeName()}.`;
+    }
+
+    function renderSize() {
+        const { size, px } = handlers.getSize();
+        const { label } = LOGO_SIZES[size];
+        sizeButtons.forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.logoSize === size));
+        });
+        const isDefaultSize = px === LOGO_SIZES[DEFAULT_LOGO_SIZE].px;
+        sizeReset.disabled = isDefaultSize;
+        sizeCustom.hidden = size !== 'custom';
+        sizeRange.value = String(px);
+        sizeRange.setAttribute('aria-valuetext', `${px}px`);
+        sizeOutput.textContent = `${px}px`;
+        sizeMinus.disabled = px <= MIN_PX;
+        sizePlus.disabled = px >= MAX_PX;
+        sizeHint.textContent = size === 'custom'
+            ? `Tamaño personalizado: ${px}px (mínimo ${MIN_PX}px, máximo ${MAX_PX}px).`
+            : isDefaultSize
+                ? `Tamaño predeterminado: ${label} (${px}px).`
+                : `Tamaño actual: ${label} (${px}px).`;
     }
 
     async function processFile(file) {
@@ -116,6 +148,19 @@
                 render();
             });
         });
+        sizeButtons.forEach(button => {
+            const { label, px } = LOGO_SIZES[button.dataset.logoSize];
+            button.textContent = label;
+            button.title = px === null ? `${label}: de ${MIN_PX}px a ${MAX_PX}px` : `${label}: ${px}px`;
+            button.addEventListener('click', () => handlers.onSizeChange(button.dataset.logoSize, handlers.getSize().px));
+        });
+        sizeRange.min = String(MIN_PX);
+        sizeRange.max = String(MAX_PX);
+        sizeRange.step = String(STEP_PX);
+        sizeRange.addEventListener('input', () => handlers.onSizeChange('custom', Number(sizeRange.value)));
+        sizeMinus.addEventListener('click', () => handlers.onSizeChange('custom', handlers.getSize().px - STEP_PX));
+        sizePlus.addEventListener('click', () => handlers.onSizeChange('custom', handlers.getSize().px + STEP_PX));
+        sizeReset.addEventListener('click', handlers.onSizeReset);
         resetButton.addEventListener('click', () => {
             handlers.onReset();
             render();

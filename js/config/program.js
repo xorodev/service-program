@@ -108,6 +108,14 @@
         DEFAULT_TITLE: 'Programa de Culto',
         MIN_TITLE_LENGTH: 3,
         MAX_TITLE_LENGTH: 30,
+        LOGO_SIZES: Object.freeze({
+            small: Object.freeze({ label: 'Pequeño', px: 44 }),
+            medium: Object.freeze({ label: 'Mediano', px: 60 }),
+            large: Object.freeze({ label: 'Grande', px: 76 }),
+            custom: Object.freeze({ label: 'Personalizado', px: null })
+        }),
+        LOGO_SIZE_LIMITS: Object.freeze({ MIN_PX: 44, MAX_PX: 76, STEP_PX: 1, DEFAULT_CUSTOM_PX: 60 }),
+        DEFAULT_LOGO_SIZE: 'small',
         LOGO: Object.freeze({
             STORAGE_KEY: 'service-program:logo-v1',
             OUTPUT_SIZE: 256,

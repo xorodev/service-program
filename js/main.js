@@ -227,6 +227,22 @@
             : '¡El logotipo se aplicó, pero no se pudo guardar en este dispositivo y se perderá al cerrar la página!');
     }
 
+    function handleLogoSizeChange(size, px) {
+        if (!programState.setLogoSize(size, px)) return;
+        const current = programState.getLogoSize();
+        programView.renderLogoSize(current.size, current.px);
+        logoEditor.render();
+        updateResetButton();
+    }
+
+    function handleLogoSizeReset() {
+        const { LOGO_SIZES, DEFAULT_LOGO_SIZE } = programConfig;
+        const { label, px } = LOGO_SIZES[DEFAULT_LOGO_SIZE];
+        if (!window.confirm(`¿Desea restablecer el tamaño del círculo a "${label}" (${px}px)?`)) return;
+        handleLogoSizeChange(DEFAULT_LOGO_SIZE);
+        toast.show(`¡El tamaño del círculo se restableció a "${label}"!`);
+    }
+
     function handleLogoReset() {
         const { THEMES } = themeConfig;
         const themeName = THEMES[programState.snapshot().theme].name;
@@ -289,6 +305,9 @@
             programState.useCustomLogo();
             refreshLogo();
         },
+        getSize: programState.getLogoSize,
+        onSizeChange: handleLogoSizeChange,
+        onSizeReset: handleLogoSizeReset,
         onReset: handleLogoReset,
         notify: toast.show
     });
