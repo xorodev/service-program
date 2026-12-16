@@ -2319,4 +2319,28 @@ html.cropper-open {
         animation: rise-in 280ms var(--ease-out);
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports selector(:has(*)) {
+        .view-tabs::before {
+            transform: translateX(calc(var(--tab-pos, var(--tab-i)) * (100% + 4px)));
+        }
+
+        .view-tabs.is-dragging::before {
+            transition: none;
+        }
+
+        .view-tabs.is-settling::before {
+            transition: transform 300ms var(--ease-out);
+        }
+
+        .view-tabs.is-dragging .view-tab[aria-selected="true"]:not(.is-lit) {
+            color: #cbd5e1;
+        }
+
+        .view-tabs.is-dragging .view-tab.is-lit {
+            color: #020617;
+        }
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */

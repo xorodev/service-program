@@ -25,6 +25,7 @@
     const { uiPrefs } = ServiceProgram;
     const app = document.getElementById('app');
     const tabs = [...document.querySelectorAll('[data-view-target]')];
+    const tabsBar = document.querySelector('.view-tabs');
     const sideBySide = window.matchMedia(SIDE_BY_SIDE_QUERY);
     const scrollPositions = { config: 0, edit: 0, preview: 0, [WIDE_SCROLL_KEY]: 0 };
     let current = DEFAULT_VIEW;
@@ -134,6 +135,25 @@
                 const incomingX = -g.sign * (g.width + PANEL_GAP_PX) + (valid ? g.dx : 0);
                 g.incoming.style.transform = `translate3d(${incomingX.toFixed(1)}px, ${g.offsetY}px, 0)`;
             }
+            const ratio = Math.min(Math.abs(g.dx) / (g.width + PANEL_GAP_PX), 1);
+            setTabPosition(ORDER.indexOf(current) - (valid ? g.sign * ratio : 0));
+        }
+
+        function setTabPosition(position) {
+            if (!tabsBar) return;
+            tabsBar.style.setProperty('--tab-pos', position.toFixed(3));
+            const lit = Math.round(position);
+            if (lit !== gesture.lit) {
+                gesture.lit = lit;
+                tabs.forEach((tab, index) => tab.classList.toggle('is-lit', index === lit));
+            }
+        }
+
+        function clearTabPosition() {
+            if (!tabsBar) return;
+            tabsBar.style.removeProperty('--tab-pos');
+            tabsBar.classList.remove('is-dragging', 'is-settling');
+            tabs.forEach(tab => tab.classList.remove('is-lit'));
         }
 
         function scheduleRender() {
@@ -159,7 +179,9 @@
             gesture.incoming = null;
             gesture.width = gesture.outgoing.offsetWidth;
             gesture.frame = null;
+            gesture.lit = -1;
             app.classList.add('is-dragging');
+            tabsBar?.classList.add('is-dragging');
             bindTarget(dx < 0 ? -1 : 1);
             applyTransforms();
         }
@@ -183,9 +205,11 @@
                 app.classList.add('no-panel-animation');
                 cleanup();
                 go(target);
+                clearTabPosition();
                 window.requestAnimationFrame(() => window.requestAnimationFrame(() => app.classList.remove('no-panel-animation')));
             } else {
                 cleanup();
+                clearTabPosition();
             }
             gesture = null;
             settling = false;
@@ -202,6 +226,8 @@
                 return;
             }
             app.classList.add('is-settling');
+            tabsBar?.classList.add('is-settling');
+            setTabPosition(ORDER.indexOf(current) - (commit ? g.sign : 0));
             const outX = commit ? g.sign * (g.width + PANEL_GAP_PX) : 0;
             const inX = commit ? 0 : -g.sign * (g.width + PANEL_GAP_PX);
             g.outgoing.style.transform = `translate3d(${outX}px, 0, 0)`;
@@ -258,8 +284,9 @@
             gesture.lastX = touch.clientX;
             gesture.lastTime = event.timeStamp;
             gesture.dx = dx;
+            if (event.cancelable) event.preventDefault();
             scheduleRender();
-        }, { passive: true });
+        }, { passive: false });
 
         document.addEventListener('touchend', () => {
             if (!gesture || settling) return;
