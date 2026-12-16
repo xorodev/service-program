@@ -150,6 +150,24 @@
                         <p id="logo-size-hint" class="mt-1 text-[11px] text-slate-400" role="status"></p>
                         <p class="mt-1 text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> Este apartado cambia únicamente el tamaño del círculo del logotipo; el diseño de cada tema se mantiene igual. Puede elegir entre tres tamaños fijos (Pequeño, Mediano y Grande) o la opción «Personalizado» para ajustarlo con el control deslizante. El mínimo es de 44px (Pequeño, el predeterminado) y el máximo de 76px (Grande), para que la imagen siempre se vea equilibrada y centrada junto al título, tanto en la vista previa como en la imagen final.</p>
                     </div>
+
+                    <div>
+                        <div class="brand-row">
+                            <span id="logo-border-label" class="text-xs font-semibold text-slate-300">Borde del círculo:</span>
+                            <button type="button" id="btn-reset-logo-border" class="mini-reset-btn" title="Volver al borde del tema"><svg class="icon w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg><span>¡Restablecer borde!</span></button>
+                        </div>
+                        <div class="logo-choice logo-choice-three" role="group" aria-labelledby="logo-border-label">
+                            <button type="button" data-logo-border="theme" aria-pressed="true">Del tema</button>
+                            <button type="button" data-logo-border="dominant" aria-pressed="false" title="Disponible cuando haya subido una imagen personalizada">Más usado</button>
+                            <button type="button" data-logo-border="custom" aria-pressed="false">Personalizado</button>
+                        </div>
+                        <div id="logo-border-custom" class="logo-border-custom" hidden>
+                            <input type="color" id="logo-border-color" aria-label="Color del borde del círculo" value="#d4af37">
+                            <output id="logo-border-output" for="logo-border-color">#D4AF37</output>
+                        </div>
+                        <p id="logo-border-hint" class="mt-1 text-[11px] text-slate-400" role="status"></p>
+                        <p class="mt-1 text-[11px] leading-snug text-slate-400"><b>*NOTA:</b> Este apartado cambia únicamente el color del borde del círculo del logotipo. La opción «Del tema» utiliza el borde que trae cada diseño; la opción «Más usado» elige de forma automáticamente el color que más predomina en su imagen personalizada (se habilita al subir una imagen y se aplica mientras utilice el logotipo en «Personalizado»); y la opción «Personalizado» le permite elegir cualquier color. El borde elegido se mantiene al cambiar de tema, tanto en la vista previa como en la imagen final.</p>
+                    </div>
                 </div>
 
                 <button type="button" id="btn-go-edit" class="view-cta small-only">
@@ -315,6 +333,7 @@
     <script src="js/services/storage.js"></script>
     <script src="js/services/ui-prefs.js"></script>
     <script src="js/services/logo-store.js"></script>
+    <script src="js/services/logo-color.js"></script>
     <script src="js/services/clipboard.js"></script>
     <script src="js/state/program-state.js"></script>
     <script src="js/services/share-text.js"></script>

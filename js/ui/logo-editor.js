@@ -2,13 +2,16 @@
     'use strict';
 
     const { THEMES } = ServiceProgram.themeConfig;
-    const { LOGO_SIZES, DEFAULT_LOGO_SIZE, LOGO_SIZE_LIMITS } = ServiceProgram.programConfig;
+    const { LOGO_SIZES, DEFAULT_LOGO_SIZE, LOGO_SIZE_LIMITS, LOGO_BORDER } = ServiceProgram.programConfig;
     const { MIN_PX, MAX_PX, STEP_PX } = LOGO_SIZE_LIMITS;
     const { logoCropper } = ServiceProgram;
 
     const SIZE_CLASS_PATTERN = /\b(w-11|h-11|mb-2)\b/g;
     const MODE_THEME = 'theme';
     const MODE_CUSTOM = 'custom';
+    const BORDER_THEME = LOGO_BORDER.MODES.THEME;
+    const BORDER_DOMINANT = LOGO_BORDER.MODES.DOMINANT;
+    const BORDER_CUSTOM = LOGO_BORDER.MODES.CUSTOM;
 
     const preview = document.getElementById('logo-preview');
     const previewSvg = preview.querySelector('svg');
@@ -28,10 +31,17 @@
     const sizeOutput = document.getElementById('logo-size-output');
     const sizeMinus = document.getElementById('btn-logo-size-minus');
     const sizePlus = document.getElementById('btn-logo-size-plus');
+    const borderButtons = [...document.querySelectorAll('button[data-logo-border]')];
+    const borderReset = document.getElementById('btn-reset-logo-border');
+    const borderHint = document.getElementById('logo-border-hint');
+    const borderCustom = document.getElementById('logo-border-custom');
+    const borderColor = document.getElementById('logo-border-color');
+    const borderOutput = document.getElementById('logo-border-output');
 
     let handlers = null;
     let busy = false;
     let viewMode = MODE_THEME;
+    let themeBorder = null;
 
     function themeName() {
         return THEMES[handlers.getTheme()].name;
@@ -56,6 +66,7 @@
         uploadLabel.textContent = custom ? 'Cambiar imagen' : 'Subir imagen';
         resetButton.disabled = !useCustom;
         renderSize();
+        renderBorder();
         hint.textContent = useCustom
             ? '¡Logotipo personalizado activo en todos los temas!'
             : viewMode === MODE_CUSTOM && !custom
@@ -84,6 +95,38 @@
             : isDefaultSize
                 ? `Tamaño predeterminado: ${label} (${px}px).`
                 : `Tamaño actual: ${label} (${px}px).`;
+    }
+
+    function borderMessage(mode, color, applied) {
+        if (mode === BORDER_CUSTOM) return `Color personalizado del borde: ${color.toUpperCase()}.`;
+        if (mode === BORDER_THEME) return `Utilizando el borde del tema ${themeName()}.`;
+        if (applied) return `Utilizando el color más usado de su imagen: ${applied.toUpperCase()}.`;
+        if (handlers.getLogo().mode !== MODE_CUSTOM) {
+            return `El color más usado se aplicará cuando utilice el logotipo «Personalizado». Mientras tanto se utiliza el borde del tema ${themeName()}.`;
+        }
+        return 'Detectando el color más usado de su imagen...';
+    }
+
+    function readThemeBorder() {
+        const channels = getComputedStyle(preview).borderTopColor.match(/\d+(\.\d+)?/g).slice(0, 3);
+        return `#${channels.map(channel => Math.round(Number(channel)).toString(16).padStart(2, '0')).join('')}`;
+    }
+
+    function renderBorder() {
+        const { mode, color, applied } = handlers.getBorder();
+        const hasCustomLogo = handlers.getLogo().custom !== null;
+        borderButtons.forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.logoBorder === mode));
+            if (button.dataset.logoBorder === BORDER_DOMINANT) button.disabled = !hasCustomLogo;
+        });
+        preview.style.removeProperty('border-color');
+        themeBorder = readThemeBorder();
+        if (applied) preview.style.setProperty('border-color', applied);
+        borderReset.disabled = mode === BORDER_THEME || (mode === BORDER_CUSTOM && color === themeBorder);
+        borderCustom.hidden = mode !== BORDER_CUSTOM;
+        borderColor.value = color;
+        borderOutput.textContent = color.toUpperCase();
+        borderHint.textContent = borderMessage(mode, color, applied);
     }
 
     async function processFile(file) {
@@ -169,6 +212,15 @@
         sizeMinus.addEventListener('click', () => handlers.onSizeChange('custom', handlers.getSize().px - STEP_PX));
         sizePlus.addEventListener('click', () => handlers.onSizeChange('custom', handlers.getSize().px + STEP_PX));
         sizeReset.addEventListener('click', handlers.onSizeReset);
+        borderButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const mode = button.dataset.logoBorder;
+                const enteringCustom = mode === BORDER_CUSTOM && handlers.getBorder().mode !== BORDER_CUSTOM;
+                handlers.onBorderChange(mode, enteringCustom ? themeBorder : undefined);
+            });
+        });
+        borderColor.addEventListener('input', () => handlers.onBorderChange(BORDER_CUSTOM, borderColor.value));
+        borderReset.addEventListener('click', handlers.onBorderReset);
         resetButton.addEventListener('click', () => {
             handlers.onReset();
             if (handlers.getLogo().mode !== MODE_CUSTOM) viewMode = MODE_THEME;

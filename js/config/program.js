@@ -116,6 +116,15 @@
         }),
         LOGO_SIZE_LIMITS: Object.freeze({ MIN_PX: 44, MAX_PX: 76, STEP_PX: 1, DEFAULT_CUSTOM_PX: 60 }),
         DEFAULT_LOGO_SIZE: 'small',
+        LOGO_BORDER: Object.freeze({
+            MODES: Object.freeze({ THEME: 'theme', DOMINANT: 'dominant', CUSTOM: 'custom' }),
+            DEFAULT_MODE: 'theme',
+            DEFAULT_CUSTOM_COLOR: '#d4af37',
+            COLOR_PATTERN: /^#[0-9a-f]{6}$/i,
+            SAMPLE_PX: 64,
+            ALPHA_MIN: 128,
+            CHANNEL_SHIFT: 4
+        }),
         LOGO: Object.freeze({
             STORAGE_KEY: 'service-program:logo-v1',
             OUTPUT_SIZE: 256,

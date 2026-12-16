@@ -1555,6 +1555,65 @@ html.cropper-open {
     grid-template-columns: repeat(4, 1fr);
 }
 
+.logo-choice-three {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.logo-choice button:disabled,
+.logo-choice button:disabled:hover {
+    color: #94a3b8;
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.logo-border-custom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.logo-border-custom[hidden] {
+    display: none;
+}
+
+.logo-border-custom input[type="color"] {
+    flex: none;
+    width: 48px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    background-color: #0f172a;
+    cursor: pointer;
+}
+
+.logo-border-custom input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.logo-border-custom input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 7px;
+}
+
+.logo-border-custom input[type="color"]::-moz-color-swatch {
+    border: 0;
+    border-radius: 7px;
+}
+
+.logo-border-custom input[type="color"]:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+.logo-border-custom output {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #d4af37;
+}
+
 .logo-size-custom {
     display: flex;
     align-items: center;
@@ -1588,6 +1647,10 @@ html.cropper-open {
 @media (max-width: 420px) {
     .logo-choice-four {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .logo-choice-three button {
+        padding: 0 4px;
     }
 }
 

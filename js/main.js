@@ -210,10 +210,19 @@
         toast.show(`¡El título se restableció a "${DEFAULT_TITLE}"!`);
     }
 
-    function refreshLogo() {
-        programView.renderLogo(programState.getLogo());
+    function refreshLogoBorder() {
+        programView.renderLogoBorder(programState.getLogoBorder().applied);
         logoEditor.render();
         updateResetButton();
+    }
+
+    function refreshLogo() {
+        programView.renderLogo(programState.getLogo());
+        refreshLogoBorder();
+    }
+
+    async function refreshDominantColor() {
+        if (await programState.detectDominantColor()) refreshLogoBorder();
     }
 
     function handleLogoApply(dataUrl) {
@@ -226,6 +235,7 @@
         toast.show(stored
             ? '¡El logotipo personalizado se aplicó a todos los temas!'
             : '¡El logotipo se aplicó, pero no se pudo guardar en este dispositivo y se perderá al cerrar la página!');
+        refreshDominantColor();
     }
 
     function handleLogoSizeChange(size, px) {
@@ -242,6 +252,19 @@
         if (!window.confirm(`¿Desea restablecer el tamaño del círculo a "${label}" (${px}px)?`)) return;
         handleLogoSizeChange(DEFAULT_LOGO_SIZE);
         toast.show(`¡El tamaño del círculo se restableció a "${label}"!`);
+    }
+
+    function handleLogoBorderChange(mode, color) {
+        if (!programState.setLogoBorder(mode, color)) return;
+        refreshLogoBorder();
+    }
+
+    function handleLogoBorderReset() {
+        const { THEMES } = themeConfig;
+        const themeName = THEMES[programState.snapshot().theme].name;
+        if (!window.confirm(`¿Desea restablecer el borde del círculo al color del tema ${themeName}?`)) return;
+        handleLogoBorderChange(programConfig.LOGO_BORDER.MODES.THEME);
+        toast.show(`¡El borde del círculo se restableció al del tema ${themeName}!`);
     }
 
     function handleLogoReset() {
@@ -309,11 +332,15 @@
         getSize: programState.getLogoSize,
         onSizeChange: handleLogoSizeChange,
         onSizeReset: handleLogoSizeReset,
+        getBorder: programState.getLogoBorder,
+        onBorderChange: handleLogoBorderChange,
+        onBorderReset: handleLogoBorderReset,
         onReset: handleLogoReset,
         notify: toast.show
     });
     bindControls();
     updateResetButton();
+    refreshDominantColor();
     panelCollapse.init();
     viewSwitcher.init();
     previewNotice?.init();

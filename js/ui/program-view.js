@@ -63,6 +63,11 @@
         logoWrap.dataset.logoSize = size;
     }
 
+    function renderLogoBorder(color) {
+        if (color) logoWrap.style.setProperty('border-color', color);
+        else logoWrap.style.removeProperty('border-color');
+    }
+
     function renderOrder(order) {
         document.getElementById('participations').append(...order.map(id => rowElements.get(id)));
     }
@@ -71,6 +76,7 @@
         renderTitle(snapshot.title);
         if (logo) renderLogo(logo);
         renderLogoSize(snapshot.logoSize, snapshot.logoPx);
+        renderLogoBorder(snapshot.logoBorder);
         renderDate(snapshot.date);
         renderOrder(snapshot.order);
         FIELDS.forEach(field => renderValue(field.id, snapshot.values[field.id]));
@@ -83,6 +89,6 @@
         render(snapshot, logo);
     }
 
-    ServiceProgram.programView = Object.freeze({ init, render, renderValue, renderDate, renderOrder, renderTitle, renderLogo, renderLogoSize });
+    ServiceProgram.programView = Object.freeze({ init, render, renderValue, renderDate, renderOrder, renderTitle, renderLogo, renderLogoSize, renderLogoBorder });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

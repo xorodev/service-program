@@ -5,10 +5,11 @@
     const { sanitizeValue } = ServiceProgram.textUtils;
     const { DEFAULT_WEEKDAY, isValidIsoDate, isValidWeekday, isPastDate, getNextWeekdayIso } = ServiceProgram.dateUtils;
     const { DEFAULT_THEME, THEMES } = ServiceProgram.themeConfig;
-    const { storage, logoStore } = ServiceProgram;
-    const { DEFAULT_TITLE, LOGO_SIZES, DEFAULT_LOGO_SIZE, LOGO_SIZE_LIMITS } = ServiceProgram.programConfig;
+    const { storage, logoStore, logoColor } = ServiceProgram;
+    const { DEFAULT_TITLE, LOGO_SIZES, DEFAULT_LOGO_SIZE, LOGO_SIZE_LIMITS, LOGO_BORDER } = ServiceProgram.programConfig;
     const { sanitizeTitle, effectiveTitle } = ServiceProgram.textUtils;
     const LOGO_MODES = Object.freeze({ THEME: 'theme', CUSTOM: 'custom' });
+    const BORDER_MODES = LOGO_BORDER.MODES;
 
     const values = {};
     let weekday = DEFAULT_WEEKDAY;
@@ -20,12 +21,17 @@
     let logoSize = DEFAULT_LOGO_SIZE;
     let logoCustomPx = LOGO_SIZE_LIMITS.DEFAULT_CUSTOM_PX;
     let customLogo = null;
+    let logoBorderMode = LOGO_BORDER.DEFAULT_MODE;
+    let logoBorderColor = LOGO_BORDER.DEFAULT_CUSTOM_COLOR;
+    let dominantColor = null;
 
     function applyDefaults() {
         title = DEFAULT_TITLE;
         logoMode = LOGO_MODES.THEME;
         logoSize = DEFAULT_LOGO_SIZE;
         logoCustomPx = LOGO_SIZE_LIMITS.DEFAULT_CUSTOM_PX;
+        logoBorderMode = LOGO_BORDER.DEFAULT_MODE;
+        logoBorderColor = LOGO_BORDER.DEFAULT_CUSTOM_COLOR;
         weekday = DEFAULT_WEEKDAY;
         date = getNextWeekdayIso(weekday);
         order = [...DEFAULT_ORDER];
@@ -40,6 +46,10 @@
 
     function isValidTheme(name) {
         return typeof name === 'string' && Object.prototype.hasOwnProperty.call(THEMES, name);
+    }
+
+    function isValidBorderColor(candidate) {
+        return typeof candidate === 'string' && LOGO_BORDER.COLOR_PATTERN.test(candidate);
     }
 
     function isValidOrder(candidate) {
@@ -77,6 +87,12 @@
         if (customLogo && saved.logoMode === LOGO_MODES.CUSTOM) {
             logoMode = LOGO_MODES.CUSTOM;
         }
+        if (isValidBorderColor(saved.logoBorderColor)) {
+            logoBorderColor = saved.logoBorderColor.toLowerCase();
+        }
+        if (saved.logoBorderMode === BORDER_MODES.CUSTOM || (saved.logoBorderMode === BORDER_MODES.DOMINANT && customLogo)) {
+            logoBorderMode = saved.logoBorderMode;
+        }
         if (!isPlainObject(saved.values)) return;
         FIELDS.forEach(field => {
             const savedValue = saved.values[field.id];
@@ -87,7 +103,7 @@
     }
 
     function persist() {
-        storage.write({ date, weekday, theme, order, title, logoMode, logoSize, logoCustomPx, values });
+        storage.write({ date, weekday, theme, order, title, logoMode, logoSize, logoCustomPx, logoBorderMode, logoBorderColor, values });
     }
 
     function init() {
@@ -102,6 +118,7 @@
             order.every((id, index) => id === DEFAULT_ORDER[index]) &&
             effectiveTitle(title) === DEFAULT_TITLE &&
             logoMode === LOGO_MODES.THEME &&
+            logoBorderMode === BORDER_MODES.THEME &&
             resolveLogoPx() === LOGO_SIZES[DEFAULT_LOGO_SIZE].px &&
             FIELDS.every(field => values[field.id] === '');
     }
@@ -115,6 +132,7 @@
             logo: logoMode === LOGO_MODES.CUSTOM && customLogo ? customLogo.id : null,
             logoSize,
             logoPx: resolveLogoPx(),
+            logoBorder: resolveLogoBorder(),
             values: { ...values }
         };
     }
@@ -179,6 +197,7 @@
         if (!logoStore.isValidDataUrl(dataUrl)) return { ok: false, stored: false };
         const stored = logoStore.write(dataUrl);
         customLogo = { dataUrl, id: logoStore.buildId(dataUrl) };
+        dominantColor = null;
         logoMode = LOGO_MODES.CUSTOM;
         persist();
         return { ok: true, stored };
@@ -206,6 +225,43 @@
         return true;
     }
 
+    function resolveLogoBorder() {
+        if (logoBorderMode === BORDER_MODES.CUSTOM) return logoBorderColor;
+        if (logoBorderMode === BORDER_MODES.DOMINANT && logoMode === LOGO_MODES.CUSTOM && customLogo) return dominantColor;
+        return null;
+    }
+
+    function getLogoBorder() {
+        return {
+            mode: logoBorderMode,
+            color: logoBorderColor,
+            dominant: dominantColor,
+            applied: resolveLogoBorder()
+        };
+    }
+
+    function setLogoBorder(mode, color) {
+        if (!Object.values(BORDER_MODES).includes(mode)) return false;
+        if (mode === BORDER_MODES.DOMINANT && !customLogo) return false;
+        if (color !== undefined) {
+            if (!isValidBorderColor(color)) return false;
+            logoBorderColor = color.toLowerCase();
+        }
+        logoBorderMode = mode;
+        persist();
+        return true;
+    }
+
+    async function detectDominantColor() {
+        const target = customLogo;
+        dominantColor = null;
+        if (!target) return false;
+        const detected = await logoColor.extractDominant(target.dataUrl);
+        if (customLogo !== target) return false;
+        dominantColor = detected;
+        return detected !== null;
+    }
+
     function useCustomLogo() {
         if (!customLogo) return false;
         logoMode = LOGO_MODES.CUSTOM;
@@ -221,8 +277,10 @@
 
     function discardCustomLogo() {
         customLogo = null;
+        dominantColor = null;
         logoStore.clear();
         logoMode = LOGO_MODES.THEME;
+        if (logoBorderMode === BORDER_MODES.DOMINANT) logoBorderMode = BORDER_MODES.THEME;
         persist();
     }
 
@@ -238,10 +296,11 @@
     function reset() {
         applyDefaults();
         customLogo = null;
+        dominantColor = null;
         logoStore.clear();
         persist();
     }
 
-    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, getLogoSize, setLogoSize, setCustomLogo, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
+    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, getLogoSize, setLogoSize, setCustomLogo, getLogoBorder, setLogoBorder, detectDominantColor, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
