@@ -5,6 +5,10 @@
     const { displayValue, isOmitted } = ServiceProgram.textUtils;
     const { formatLongDate } = ServiceProgram.dateUtils;
 
+    const card = document.getElementById('program-card');
+    const titleElement = document.getElementById('theme-title');
+    const logoWrap = document.getElementById('theme-icon-wrap');
+    const logoImage = document.getElementById('theme-logo');
     const valueElements = new Map();
     const rowElements = new Map();
 
@@ -42,23 +46,37 @@
         document.getElementById('program-date-text').textContent = `${formatLongDate(iso)}.`;
     }
 
+    function renderTitle(title) {
+        if (titleElement.textContent !== title) titleElement.textContent = title;
+        ServiceProgram.titleFit?.fit(card);
+    }
+
+    function renderLogo({ mode, custom }) {
+        const useCustom = mode === 'custom' && custom !== null;
+        if (useCustom && logoImage.getAttribute('src') !== custom.dataUrl) logoImage.src = custom.dataUrl;
+        if (!useCustom) logoImage.removeAttribute('src');
+        logoWrap.dataset.logo = useCustom ? 'custom' : 'theme';
+    }
+
     function renderOrder(order) {
         document.getElementById('participations').append(...order.map(id => rowElements.get(id)));
     }
 
-    function render(snapshot) {
+    function render(snapshot, logo) {
+        renderTitle(snapshot.title);
+        if (logo) renderLogo(logo);
         renderDate(snapshot.date);
         renderOrder(snapshot.order);
         FIELDS.forEach(field => renderValue(field.id, snapshot.values[field.id]));
     }
 
-    function init(snapshot) {
+    function init(snapshot, logo) {
         document.getElementById('participations').replaceChildren(...FIELDS.map(createRow));
         document.getElementById('theme-quote').textContent = `"${FOOTER.quote}"`;
         document.getElementById('theme-blessing').textContent = FOOTER.blessing;
-        render(snapshot);
+        render(snapshot, logo);
     }
 
-    ServiceProgram.programView = Object.freeze({ init, render, renderValue, renderDate, renderOrder });
+    ServiceProgram.programView = Object.freeze({ init, render, renderValue, renderDate, renderOrder, renderTitle, renderLogo });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

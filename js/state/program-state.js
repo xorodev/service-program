@@ -5,15 +5,23 @@
     const { sanitizeValue } = ServiceProgram.textUtils;
     const { DEFAULT_WEEKDAY, isValidIsoDate, isValidWeekday, isPastDate, getNextWeekdayIso } = ServiceProgram.dateUtils;
     const { DEFAULT_THEME, THEMES } = ServiceProgram.themeConfig;
-    const { storage } = ServiceProgram;
+    const { storage, logoStore } = ServiceProgram;
+    const { DEFAULT_TITLE } = ServiceProgram.programConfig;
+    const { sanitizeTitle, effectiveTitle } = ServiceProgram.textUtils;
+    const LOGO_MODES = Object.freeze({ THEME: 'theme', CUSTOM: 'custom' });
 
     const values = {};
     let weekday = DEFAULT_WEEKDAY;
     let date = getNextWeekdayIso(weekday);
     let theme = DEFAULT_THEME;
     let order = [...DEFAULT_ORDER];
+    let title = DEFAULT_TITLE;
+    let logoMode = LOGO_MODES.THEME;
+    let customLogo = null;
 
     function applyDefaults() {
+        title = DEFAULT_TITLE;
+        logoMode = LOGO_MODES.THEME;
         weekday = DEFAULT_WEEKDAY;
         date = getNextWeekdayIso(weekday);
         order = [...DEFAULT_ORDER];
@@ -53,6 +61,12 @@
         if (isValidOrder(saved.order)) {
             order = [...saved.order];
         }
+        if (typeof saved.title === 'string') {
+            title = effectiveTitle(sanitizeTitle(saved.title));
+        }
+        if (customLogo && saved.logoMode === LOGO_MODES.CUSTOM) {
+            logoMode = LOGO_MODES.CUSTOM;
+        }
         if (!isPlainObject(saved.values)) return;
         FIELDS.forEach(field => {
             const savedValue = saved.values[field.id];
@@ -63,11 +77,12 @@
     }
 
     function persist() {
-        storage.write({ date, weekday, theme, order, values });
+        storage.write({ date, weekday, theme, order, title, logoMode, values });
     }
 
     function init() {
         applyDefaults();
+        customLogo = logoStore.read();
         restore();
     }
 
@@ -75,11 +90,20 @@
         return weekday === DEFAULT_WEEKDAY &&
             date === getNextWeekdayIso(DEFAULT_WEEKDAY) &&
             order.every((id, index) => id === DEFAULT_ORDER[index]) &&
+            effectiveTitle(title) === DEFAULT_TITLE &&
+            logoMode === LOGO_MODES.THEME &&
             FIELDS.every(field => values[field.id] === '');
     }
 
     function snapshot() {
-        return { date, theme, order: [...order], values: { ...values } };
+        return {
+            date,
+            theme,
+            order: [...order],
+            title: effectiveTitle(title),
+            logo: logoMode === LOGO_MODES.CUSTOM && customLogo ? customLogo.id : null,
+            values: { ...values }
+        };
     }
 
     function setValue(id, raw) {
@@ -121,6 +145,52 @@
         return true;
     }
 
+    function getTitle() {
+        return title;
+    }
+
+    function setTitle(raw) {
+        title = sanitizeTitle(raw);
+        persist();
+        return title;
+    }
+
+    function getLogo() {
+        return {
+            mode: logoMode,
+            custom: customLogo ? { ...customLogo } : null
+        };
+    }
+
+    function setCustomLogo(dataUrl) {
+        if (!logoStore.isValidDataUrl(dataUrl)) return { ok: false, stored: false };
+        const stored = logoStore.write(dataUrl);
+        customLogo = { dataUrl, id: logoStore.buildId(dataUrl) };
+        logoMode = LOGO_MODES.CUSTOM;
+        persist();
+        return { ok: true, stored };
+    }
+
+    function useCustomLogo() {
+        if (!customLogo) return false;
+        logoMode = LOGO_MODES.CUSTOM;
+        persist();
+        return true;
+    }
+
+    function useThemeLogo() {
+        logoMode = LOGO_MODES.THEME;
+        persist();
+        return true;
+    }
+
+    function discardCustomLogo() {
+        customLogo = null;
+        logoStore.clear();
+        logoMode = LOGO_MODES.THEME;
+        persist();
+    }
+
     function moveField(id, delta) {
         const from = order.indexOf(id);
         const to = from + delta;
@@ -132,9 +202,11 @@
 
     function reset() {
         applyDefaults();
+        customLogo = null;
+        logoStore.clear();
         persist();
     }
 
-    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
+    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, setCustomLogo, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

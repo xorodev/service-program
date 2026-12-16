@@ -8,6 +8,9 @@
         themeConfig,
         modePicker,
         editor,
+        titleEditor,
+        logoEditor,
+        titleFit,
         viewSwitcher,
         previewNotice,
         backToTop,
@@ -120,8 +123,10 @@
         if (!window.confirm('¿Desea restablecer todos los valores del programa?')) return;
         programState.reset();
         const snapshot = programState.snapshot();
-        programView.render(snapshot);
+        programView.render(snapshot, programState.getLogo());
         editor.sync(snapshot, programState.getWeekday());
+        titleEditor.sync(programState.getTitle());
+        logoEditor.render();
         updateResetButton();
         toast.show('¡Los valores se restablecieron correctamente!');
     }
@@ -176,7 +181,9 @@
     }
 
     function handleThemeChange(name) {
-        if (themeManager.apply(name)) programState.setTheme(name);
+        if (!themeManager.apply(name)) return;
+        programState.setTheme(name);
+        logoEditor.render();
     }
 
     function handleThemeReset() {
@@ -184,6 +191,49 @@
         if (!window.confirm(`¿Desea restablecer el tema a ${THEMES[DEFAULT_THEME].name}?`)) return;
         handleThemeChange(DEFAULT_THEME);
         toast.show(`¡El tema se restableció a ${THEMES[DEFAULT_THEME].name}!`);
+    }
+
+    function handleTitleChange(raw) {
+        programState.setTitle(raw);
+        programView.renderTitle(programState.snapshot().title);
+        updateResetButton();
+    }
+
+    function handleTitleReset() {
+        const { DEFAULT_TITLE } = programConfig;
+        if (!window.confirm(`¿Desea restablecer el título a "${DEFAULT_TITLE}"?`)) return;
+        programState.setTitle(DEFAULT_TITLE);
+        programView.renderTitle(programState.snapshot().title);
+        titleEditor.sync(DEFAULT_TITLE);
+        updateResetButton();
+        toast.show(`¡El título se restableció a "${DEFAULT_TITLE}"!`);
+    }
+
+    function refreshLogo() {
+        programView.renderLogo(programState.getLogo());
+        logoEditor.render();
+        updateResetButton();
+    }
+
+    function handleLogoApply(dataUrl) {
+        const { ok, stored } = programState.setCustomLogo(dataUrl);
+        if (!ok) {
+            toast.show('No fue posible usar esa imagen. Elija otra...');
+            return;
+        }
+        refreshLogo();
+        toast.show(stored
+            ? '¡El logotipo personalizado se aplicó a todos los temas!'
+            : '¡El logotipo se aplicó, pero no se pudo guardar en este dispositivo y se perderá al cerrar la página!');
+    }
+
+    function handleLogoReset() {
+        const { THEMES } = themeConfig;
+        const themeName = THEMES[programState.snapshot().theme].name;
+        if (!window.confirm(`¿Desea quitar su imagen y volver al logotipo del tema ${themeName}?`)) return;
+        programState.discardCustomLogo();
+        refreshLogo();
+        toast.show(`¡El logotipo se restableció al del tema ${themeName}!`);
     }
 
     function bindControls() {
@@ -209,7 +259,8 @@
         startBootAnimation();
     }
 
-    programView.init(programState.snapshot());
+    programView.init(programState.snapshot(), programState.getLogo());
+    titleFit.init(card);
     modePicker.init();
     themeManager.apply(programState.snapshot().theme);
     editor.init({
@@ -220,6 +271,26 @@
         onWeekdayChange: handleWeekdayChange,
         onMove: handleMove,
         onReset: handleReset
+    });
+    titleEditor.init({
+        getTitle: programState.getTitle,
+        onChange: handleTitleChange,
+        onReset: handleTitleReset
+    });
+    logoEditor.init({
+        getLogo: programState.getLogo,
+        getTheme: () => programState.snapshot().theme,
+        onApply: handleLogoApply,
+        onUseTheme: () => {
+            programState.useThemeLogo();
+            refreshLogo();
+        },
+        onUseCustom: () => {
+            programState.useCustomLogo();
+            refreshLogo();
+        },
+        onReset: handleLogoReset,
+        notify: toast.show
     });
     bindControls();
     updateResetButton();

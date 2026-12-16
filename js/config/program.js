@@ -105,6 +105,18 @@
         OMIT_VALUE: OMIT,
         MIN_VALUE_LENGTH: 3,
         MAX_VALUE_LENGTH: 30,
+        DEFAULT_TITLE: 'Programa de Culto',
+        MIN_TITLE_LENGTH: 3,
+        MAX_TITLE_LENGTH: 30,
+        LOGO: Object.freeze({
+            STORAGE_KEY: 'service-program:logo-v1',
+            OUTPUT_SIZE: 256,
+            MIN_SOURCE_PX: 64,
+            RECOMMENDED_PX: 256,
+            MAX_FILE_BYTES: 10 * 1024 * 1024,
+            MAX_ZOOM: 6,
+            ACCEPT: 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg'
+        }),
         FOOTER: Object.freeze({
             quote: 'Gracias por su participación en los privilegios del Señor.',
             blessing: '¡Él les use con poder! 🙏'

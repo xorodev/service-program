@@ -135,6 +135,7 @@
         document.body.appendChild(clone);
         try {
             await loadFonts(clone);
+            ServiceProgram.titleFit?.fit(clone);
             await nextFrames();
             const canvas = await renderWithRetry(clone);
             const blob = await canvasToBlob(canvas);

@@ -280,9 +280,44 @@
         return image;
     }
 
+    async function waitForImage(image) {
+        if (!image.complete) {
+            await new Promise(resolve => {
+                image.addEventListener('load', resolve, { once: true });
+                image.addEventListener('error', resolve, { once: true });
+            });
+        }
+        if (typeof image.decode === 'function') await image.decode().catch(() => undefined);
+    }
+
+    async function paintImage(image, style) {
+        if (!image.getAttribute('src')) return;
+        await waitForImage(image);
+        if (!image.naturalWidth || !image.naturalHeight) return;
+        const rect = image.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const x = rect.left - originX;
+        const y = rect.top - originY;
+        const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+        const drawWidth = image.naturalWidth * scale;
+        const drawHeight = image.naturalHeight * scale;
+        ctx.save();
+        ctx.beginPath();
+        roundedRectPath(x, y, rect.width, rect.height, getRadii(style, rect.width, rect.height));
+        ctx.clip();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, x + (rect.width - drawWidth) / 2, y + (rect.height - drawHeight) / 2, drawWidth, drawHeight);
+        ctx.restore();
+    }
+
     async function paint(element) {
         const style = getComputedStyle(element);
         if (style.display === 'none' || style.visibility === 'hidden') return;
+        if (element instanceof HTMLImageElement) {
+            await paintImage(element, style);
+            return;
+        }
         if (element instanceof SVGSVGElement) {
             const rect = element.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
