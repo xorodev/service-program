@@ -31,6 +31,7 @@
 
     let handlers = null;
     let busy = false;
+    let viewMode = MODE_THEME;
 
     function themeName() {
         return THEMES[handlers.getTheme()].name;
@@ -49,14 +50,17 @@
         }
         preview.dataset.logo = useCustom ? MODE_CUSTOM : MODE_THEME;
         modeButtons.forEach(button => {
-            button.setAttribute('aria-pressed', String(button.dataset.logoMode === (useCustom ? MODE_CUSTOM : MODE_THEME)));
+            button.setAttribute('aria-pressed', String(button.dataset.logoMode === viewMode));
         });
+        uploadButton.hidden = viewMode !== MODE_CUSTOM;
         uploadLabel.textContent = custom ? 'Cambiar imagen' : 'Subir imagen';
         resetButton.disabled = !useCustom;
         renderSize();
         hint.textContent = useCustom
             ? '¡Logotipo personalizado activo en todos los temas!'
-            : custom
+            : viewMode === MODE_CUSTOM && !custom
+                ? `Suba su imagen para usar su propio logotipo. Mientras tanto se utiliza el del tema ${themeName()}.`
+                : custom
                 ? `Utilizando el logotipo del tema ${themeName()}. Su imagen guardada sigue disponible en la opción «Personalizado».`
                 : `Utilizando el logotipo del tema ${themeName()}.`;
     }
@@ -89,7 +93,10 @@
         uploadButton.disabled = true;
         try {
             const result = await logoCropper.open(file);
-            if (result.status === 'applied') handlers.onApply(result.dataUrl);
+            if (result.status === 'applied') {
+                viewMode = MODE_CUSTOM;
+                handlers.onApply(result.dataUrl);
+            }
             else if (result.status === 'error') handlers.notify(result.message);
         } finally {
             busy = false;
@@ -125,6 +132,8 @@
             event.preventDefault();
             depth = 0;
             panel.classList.remove('is-dropping');
+            viewMode = MODE_CUSTOM;
+            render();
             processFile(event.dataTransfer.files[0]);
         });
     }
@@ -138,12 +147,11 @@
             button.addEventListener('click', () => {
                 const target = button.dataset.logoMode;
                 const { mode, custom } = handlers.getLogo();
+                viewMode = target;
                 if (target === MODE_THEME) {
                     if (mode !== MODE_THEME) handlers.onUseTheme();
-                } else if (custom) {
-                    if (mode !== MODE_CUSTOM) handlers.onUseCustom();
-                } else {
-                    openPicker();
+                } else if (custom && mode !== MODE_CUSTOM) {
+                    handlers.onUseCustom();
                 }
                 render();
             });
@@ -163,12 +171,18 @@
         sizeReset.addEventListener('click', handlers.onSizeReset);
         resetButton.addEventListener('click', () => {
             handlers.onReset();
+            if (handlers.getLogo().mode !== MODE_CUSTOM) viewMode = MODE_THEME;
             render();
         });
         bindDrop();
+        sync();
+    }
+
+    function sync() {
+        viewMode = handlers.getLogo().mode === MODE_CUSTOM ? MODE_CUSTOM : MODE_THEME;
         render();
     }
 
-    ServiceProgram.logoEditor = Object.freeze({ init, render });
+    ServiceProgram.logoEditor = Object.freeze({ init, render, sync });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

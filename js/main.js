@@ -126,7 +126,7 @@
         programView.render(snapshot, programState.getLogo());
         editor.sync(snapshot, programState.getWeekday());
         titleEditor.sync(programState.getTitle());
-        logoEditor.render();
+        logoEditor.sync();
         updateResetButton();
         toast.show('¡Los valores se restablecieron correctamente!');
     }
