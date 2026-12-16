@@ -127,9 +127,9 @@
         }),
         LOGO: Object.freeze({
             STORAGE_KEY: 'service-program:logo-v1',
-            OUTPUT_SIZE: 256,
+            OUTPUT_SIZE: 512,
             MIN_SOURCE_PX: 64,
-            RECOMMENDED_PX: 256,
+            RECOMMENDED_PX: 512,
             MAX_FILE_BYTES: 10 * 1024 * 1024,
             MAX_ZOOM: 6,
             ACCEPT: 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg'
