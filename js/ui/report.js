@@ -127,8 +127,8 @@
         const viewport = window.visualViewport;
         const orientation = screen.orientation && screen.orientation.type;
         return [
-            ['Resolución de pantalla', `${screen.width} x ${screen.height}`, true],
-            ['Ventana del navegador', `${window.innerWidth} x ${window.innerHeight}`, true],
+            ['Resolución de pantalla', `${screen.width}×${screen.height}px`, true],
+            ['Ventana del navegador', `${window.innerWidth}×${window.innerHeight}px`, true],
             ['Densidad de píxeles', String(window.devicePixelRatio), false],
             ['Orientación', orientation || (window.innerHeight >= window.innerWidth ? 'vertical' : 'horizontal'), false],
             ['Zoom de pantalla', viewport ? viewport.scale.toFixed(2) : 'No disponible', false]

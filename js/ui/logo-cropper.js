@@ -32,7 +32,7 @@
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
     function formatSize(bytes) {
-        return bytes >= MEGABYTE ? `${(bytes / MEGABYTE).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return bytes >= MEGABYTE ? `${(bytes / MEGABYTE).toFixed(1)}MB` : `${Math.max(1, Math.round(bytes / 1024))}KB`;
     }
 
     function isSvg(file) {
@@ -80,7 +80,7 @@
                 height = SVG_FALLBACK_PX;
             }
             if (!vector && Math.min(width, height) < MIN_SOURCE_PX) {
-                throw new Error(`La imagen mide ${width} × ${height} px. El mínimo es ${MIN_SOURCE_PX} × ${MIN_SOURCE_PX} px.`);
+                throw new Error(`La imagen mide ${width}×${height}px. El mínimo es ${MIN_SOURCE_PX}×${MIN_SOURCE_PX}px.`);
             }
             const scale = vector
                 ? SVG_FALLBACK_PX / Math.max(width, height)
@@ -149,7 +149,7 @@
         paintInto(elements.canvas, elements.canvas.width);
         paintInto(elements.preview, elements.preview.width);
         elements.zoom.value = String(session.zoom);
-        elements.zoom.setAttribute('aria-valuetext', `${Math.round(session.zoom * 100)} %`);
+        elements.zoom.setAttribute('aria-valuetext', `${Math.round(session.zoom * 100)}%`);
         elements.zoomOut.disabled = session.zoom <= 1.0001;
         elements.zoomIn.disabled = session.zoom >= MAX_ZOOM - 0.0001;
     }
@@ -205,12 +205,12 @@
 
     function renderInfo() {
         const { width, height, label } = session.source;
-        const dimension = width ? `${width} × ${height} px · ` : '';
+        const dimension = width ? `${width}×${height}px · ` : '';
         const low = width && Math.min(width, height) < RECOMMENDED_PX;
         elements.info.textContent = `${dimension}${label}`;
         elements.warning.hidden = !low;
         elements.warning.textContent = low
-            ? `Resolución baja: se recomiendan ${RECOMMENDED_PX} × ${RECOMMENDED_PX} px o más para que el logotipo no se vea borroso.`
+            ? `Resolución baja: Se recomiendan ${RECOMMENDED_PX}×${RECOMMENDED_PX}px o más para que el logotipo no se vea borroso.`
             : '';
     }
 
