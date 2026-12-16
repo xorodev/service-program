@@ -41,19 +41,24 @@
     const CREDITS_LABEL = 'Created by:';
     const CREDITS_AUTHOR = 'Wilfredo Rodríguez Barahona';
     const APP_VERSION = 'v1.0.0';
+    const LAST_UPDATE = 'Miércoles, 2026/12/16 | 02:10 PM';
     let exporting = false;
+
+    function createInfoLine(label, value) {
+        const line = document.createElement('span');
+        line.className = 'site-version';
+        const strong = document.createElement('strong');
+        strong.textContent = value;
+        line.append(label, strong);
+        return line;
+    }
 
     function renderCredits() {
         const footer = document.createElement('footer');
         footer.className = 'site-credits';
         const author = document.createElement('strong');
         author.textContent = CREDITS_AUTHOR;
-        const version = document.createElement('span');
-        version.className = 'site-version';
-        const versionNumber = document.createElement('strong');
-        versionNumber.textContent = APP_VERSION;
-        version.append('Versión: ', versionNumber);
-        footer.append(`${CREDITS_LABEL} `, author, version);
+        footer.append(`${CREDITS_LABEL} `, author, createInfoLine('Version: ', APP_VERSION), createInfoLine('Latest Update: ', LAST_UPDATE));
         appElement.after(footer);
     }
 
