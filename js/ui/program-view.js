@@ -43,7 +43,7 @@
     }
 
     function renderDate(iso) {
-        document.getElementById('program-date-text').textContent = `${formatLongDate(iso)}.`;
+        document.getElementById('program-date-text').textContent = `${formatLongDate(iso)}`;
     }
 
     function renderTitle(title) {
