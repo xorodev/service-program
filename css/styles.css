@@ -2253,4 +2253,70 @@ html.cropper-open {
     60% { transform: scale(1.03); }
     100% { transform: scale(1); }
 }
+
+.info-note {
+    margin-top: 6px;
+}
+
+.info-note-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(100, 116, 139, 0.45);
+    border-radius: 999px;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.info-note-summary::-webkit-details-marker {
+    display: none;
+}
+
+.info-note-summary:hover {
+    background-color: rgba(51, 65, 85, 0.6);
+    color: #e2e8f0;
+}
+
+.info-note-summary:focus-visible {
+    outline: 2px solid #f0d784;
+    outline-offset: 2px;
+}
+
+.info-note[open] .info-note-summary {
+    border-color: rgba(212, 175, 55, 0.55);
+    color: #f0d784;
+}
+
+.info-note-chevron {
+    transition: transform 250ms var(--ease-out);
+}
+
+.info-note[open] .info-note-chevron {
+    transform: rotate(180deg);
+}
+
+.info-note-body {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-left: 2px solid rgba(212, 175, 55, 0.6);
+    border-radius: 0 8px 8px 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .info-note[open] .info-note-body {
+        animation: rise-in 280ms var(--ease-out);
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */
