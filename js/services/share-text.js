@@ -10,7 +10,7 @@
             .filter(id => !isOmitted(snapshot.values[id]))
             .map(id => `• ${FIELD_BY_ID[id].label}: ${displayValue(snapshot.values[id])}`);
         return [
-            `Programa: ${formatLongDate(snapshot.date)}.`,
+            `Programa: ${formatLongDate(snapshot.date)}`,
             ...lines,
             '',
             FOOTER.quote,
