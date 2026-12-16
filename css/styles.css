@@ -1928,4 +1928,125 @@ html.cropper-open {
         animation: none;
     }
 }
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.panel-head > h2 {
+    flex: 1;
+    min-width: 0;
+}
+
+.panel-head-wide,
+.panel-toggle {
+    display: none;
+}
+
+.panel-head-title {
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+}
+
+.themes-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.themes-box .mode-details {
+    margin-top: 8px;
+}
+
+.themes-box .theme-reset-row {
+    margin-top: 8px;
+}
+
+.collapsible {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.collapsible-clip {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@media (min-width: 1000px) {
+    .panel-head {
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .panel-head-wide {
+        display: flex;
+        margin-bottom: 4px;
+    }
+
+    .panel-head:not(.panel-head-wide) {
+        padding-right: 8px;
+    }
+
+    .panel-toggle {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background-color: #334155;
+        color: #f1f5f9;
+        transition: background-color 0.2s ease;
+    }
+
+    .panel-toggle:hover {
+        background-color: #475569;
+    }
+
+    .panel-toggle:focus-visible {
+        outline: 2px solid #d4af37;
+        outline-offset: 2px;
+    }
+
+    .panel-chevron {
+        transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        transform: rotate(180deg);
+    }
+
+    .is-collapsed .panel-chevron {
+        transform: rotate(0deg);
+    }
+
+    .is-collapsed .collapsible {
+        grid-template-rows: 0fr;
+    }
+
+    .is-collapsed .collapsible-clip {
+        visibility: hidden;
+        transition: visibility 0s linear 300ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .collapsible,
+    .panel-chevron {
+        transition: none;
+    }
+
+    .is-collapsed .collapsible-clip {
+        transition: none;
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */

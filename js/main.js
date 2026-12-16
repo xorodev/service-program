@@ -12,6 +12,7 @@
         logoEditor,
         titleFit,
         viewSwitcher,
+        panelCollapse,
         previewNotice,
         backToTop,
         report,
@@ -313,6 +314,7 @@
     });
     bindControls();
     updateResetButton();
+    panelCollapse.init();
     viewSwitcher.init();
     previewNotice?.init();
     backToTop?.init();
