@@ -2136,4 +2136,115 @@ html.cropper-open {
         transition: none;
     }
 }
+.view-tabs {
+    --tab-i: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @supports selector(:has(*)) {
+        .view-tabs::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc((100% - 16px) / 3);
+            border-radius: 12px;
+            background-color: #d4af37;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
+            transform: translateX(calc(var(--tab-i) * (100% + 4px)));
+            transition: transform 380ms var(--ease-out);
+            will-change: transform;
+            pointer-events: none;
+        }
+
+        .view-tabs:has(#tab-config[aria-selected="true"]) { --tab-i: 0; }
+        .view-tabs:has(#tab-edit[aria-selected="true"]) { --tab-i: 1; }
+        .view-tabs:has(#tab-preview[aria-selected="true"]) { --tab-i: 2; }
+
+        .view-tab {
+            position: relative;
+            z-index: 1;
+        }
+
+        .view-tab[aria-selected="true"] {
+            background-color: transparent;
+        }
+    }
+
+    .view-tab svg {
+        transition: transform 300ms var(--ease-out);
+    }
+
+    .view-tab[aria-selected="true"] svg {
+        transform: scale(1.12);
+    }
+
+    .view-panel > *,
+    .view-panel .brand-group > * {
+        animation: rise-in 420ms var(--ease-out) backwards;
+    }
+
+    .view-panel > :nth-child(2) { animation-delay: 40ms; }
+    .view-panel > :nth-child(3) { animation-delay: 80ms; }
+    .view-panel > :nth-child(4) { animation-delay: 120ms; }
+    .view-panel > :nth-child(n + 5) { animation-delay: 160ms; }
+
+    .logo-choice[aria-pressed="true"],
+    .preset-btn[aria-pressed="true"] {
+        animation: soft-pop 320ms var(--ease-out);
+    }
+
+    .toast {
+        transition-timing-function: var(--ease-out);
+    }
+
+    .report-fab,
+    .back-to-top {
+        transition: transform 280ms var(--ease-out), opacity 280ms ease, background-color 150ms ease, box-shadow 200ms ease;
+    }
+
+    .cropper-canvas {
+        animation: rise-in 360ms var(--ease-out) backwards;
+    }
+
+    .order-flash {
+        animation-duration: 700ms;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .view-tab:hover,
+    .logo-choice:hover:not(:disabled),
+    .preset-btn:hover:not(:disabled),
+    .theme-reset-btn:hover:not(:disabled),
+    .mini-reset-btn:hover:not(:disabled),
+    .logo-upload-btn:hover:not(:disabled),
+    .report-fab:hover,
+    .back-to-top:hover {
+        transform: translateY(-1px);
+    }
+
+    .view-tab:hover {
+        transition: background-color 150ms ease, color 150ms ease, transform 200ms var(--ease-out);
+    }
+
+    .logo-choice,
+    .preset-btn,
+    .theme-reset-btn,
+    .mini-reset-btn,
+    .logo-upload-btn {
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 200ms ease, transform 200ms var(--ease-out);
+    }
+
+    button:not(:disabled):active {
+        transform: scale(0.96);
+    }
+}
+
+@keyframes soft-pop {
+    0% { transform: scale(0.94); }
+    60% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */

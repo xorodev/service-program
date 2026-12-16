@@ -69,7 +69,8 @@
     }
 
     function renderOrder(order) {
-        document.getElementById('participations').append(...order.map(id => rowElements.get(id)));
+        const container = document.getElementById('participations');
+        ServiceProgram.motion.flip(container, () => container.append(...order.map(id => rowElements.get(id))));
     }
 
     function render(snapshot, logo) {

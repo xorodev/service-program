@@ -191,7 +191,7 @@
     }
 
     function renderOrder(order, movedId, delta) {
-        fieldsContainer.append(...order.map(id => controls.get(id).wrapper));
+        ServiceProgram.motion.flip(fieldsContainer, () => fieldsContainer.append(...order.map(id => controls.get(id).wrapper)));
         order.forEach((id, index) => {
             const { up, down } = controls.get(id);
             up.disabled = index === 0;

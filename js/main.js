@@ -185,6 +185,7 @@
         if (!themeManager.apply(name)) return;
         programState.setTheme(name);
         logoEditor.render();
+        ServiceProgram.motion.pop(document.getElementById('program-card'), { from: 0.985, duration: 420 });
     }
 
     function handleThemeReset() {
@@ -219,6 +220,7 @@
     function refreshLogo() {
         programView.renderLogo(programState.getLogo());
         refreshLogoBorder();
+        ServiceProgram.motion.pop(document.getElementById('theme-icon-wrap'), { from: 0.8, duration: 420 });
     }
 
     async function refreshDominantColor() {
