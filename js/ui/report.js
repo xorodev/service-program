@@ -376,22 +376,22 @@
             </header>
             <div class="report-content">
                 <ol class="report-steps">
-                    <li><span>1</span>Describa lo que pasó</li>
-                    <li><span>2</span>Elija cómo enviarlo</li>
-                    <li><span>3</span>Revise y envíe</li>
+                    <li><span>1</span>¡Describa lo que pasó!</li>
+                    <li><span>2</span>¡Elija cómo enviarlo!</li>
+                    <li><span>3</span>¡Revise y envíe!</li>
                 </ol>
                 <label class="report-field">
-                    <span class="report-label">Tipo de reporte</span>
+                    <span class="report-label">Tipo de reporte:</span>
                     <select id="report-type">${typeOptions}</select>
                 </label>
                 <label class="report-field">
                     <span class="report-label">¿Qué pasó? <em>(obligatorio)</em></span>
-                    <textarea id="report-description" rows="4" maxlength="${MAX_DESCRIPTION}" placeholder="Ejemplo: al presionar “Descargar imagen” no se guarda nada y no aparece ningún aviso."></textarea>
+                    <textarea id="report-description" rows="4" maxlength="${MAX_DESCRIPTION}" placeholder="Ejemplo: Al presionar “Descargar imagen” no se guarda nada y no aparece ningún aviso."></textarea>
                     <span class="report-meta"><span id="report-help" data-tone="normal">Mínimo ${MIN_DESCRIPTION} caracteres. Sea lo más específico posible.</span><span id="report-count">0/${MAX_DESCRIPTION}</span></span>
                 </label>
                 <label class="report-field">
                     <span class="report-label">¿Qué esperaba que pasara? <em>(opcional)</em></span>
-                    <textarea id="report-expected" rows="2" maxlength="${MAX_OPTIONAL}" placeholder="Ejemplo: que la imagen se descargara en mi teléfono."></textarea>
+                    <textarea id="report-expected" rows="2" maxlength="${MAX_OPTIONAL}" placeholder="Ejemplo: Que la imagen se descargara en mi teléfono."></textarea>
                 </label>
                 <label class="report-field">
                     <span class="report-label">Pasos para repetir la falla que tuvo <em>(opcional)</em></span>
@@ -406,7 +406,7 @@
                     <span>Incluir detalles técnicos del dispositivo <strong>(recomendado)</strong>. Nos ayudan a encontrar la falla mucho más rápido.</span>
                 </label>
                 <details class="report-details" id="report-details">
-                    <summary>Ver exactamente qué detalles se enviarán</summary>
+                    <summary>Ver exactamente qué detalles se enviarán...</summary>
                     <p>Solo incluye datos del dispositivo, del navegador y un resumen del programa. No incluye los nombres ni los textos que escribió en los apartados.</p>
                     <pre id="report-preview" tabindex="0">Recopilando detalles…</pre>
                 </details>
