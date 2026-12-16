@@ -40,6 +40,7 @@
     const resetButton = document.getElementById('btn-reset');
     const CREDITS_LABEL = 'Created by:';
     const CREDITS_AUTHOR = 'Wilfredo Rodríguez Barahona';
+    const APP_VERSION = 'v1.0.0';
     let exporting = false;
 
     function renderCredits() {
@@ -47,7 +48,12 @@
         footer.className = 'site-credits';
         const author = document.createElement('strong');
         author.textContent = CREDITS_AUTHOR;
-        footer.append(`${CREDITS_LABEL} `, author);
+        const version = document.createElement('span');
+        version.className = 'site-version';
+        const versionNumber = document.createElement('strong');
+        versionNumber.textContent = APP_VERSION;
+        version.append('Versión: ', versionNumber);
+        footer.append(`${CREDITS_LABEL} `, author, version);
         appElement.after(footer);
     }
 
