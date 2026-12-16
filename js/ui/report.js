@@ -27,6 +27,9 @@
     const MAILTO_LIMIT = 3500;
     const SHORT_LINK_LIMIT = 1800;
     const HIGH_ENTROPY_WAIT_MS = 800;
+    const MIN_STATUS_MS = 4000;
+    const MAX_STATUS_MS = 10000;
+    const READING_MS_PER_CHARACTER = 60;
     const WIDE_LAYOUT_QUERY = '(min-width: 1000px)';
     const FONT_PROBES = Object.freeze(['700 16px Cinzel', '600 14px Montserrat']);
 
@@ -240,6 +243,13 @@
         element.dataset.tone = tone;
     }
 
+    let statusTimer = null;
+
+    function hideStatus() {
+        clearTimeout(statusTimer);
+        elements.status.hidden = true;
+    }
+
     function showStatus(tone, title, message) {
         const { status } = elements;
         status.hidden = false;
@@ -249,7 +259,16 @@
         heading.textContent = title;
         const text = document.createElement('span');
         text.textContent = message;
-        status.append(heading, text);
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'report-status-close';
+        close.setAttribute('aria-label', 'Cerrar notificación');
+        close.title = 'Cerrar notificación';
+        close.innerHTML = '<svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+        close.addEventListener('click', hideStatus);
+        status.append(heading, text, close);
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(hideStatus, Math.min(MAX_STATUS_MS, MIN_STATUS_MS + message.length * READING_MS_PER_CHARACTER));
         status.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 

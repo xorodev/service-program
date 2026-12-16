@@ -1165,16 +1165,40 @@ html.cropper-open {
 }
 
 .report-status {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 10px 12px;
+    padding: 10px 44px 10px 12px;
     border-radius: 12px;
     border-left: 4px solid #d4af37;
     background-color: #0f172a;
     font-size: 12px;
     line-height: 1.5;
     color: #cbd5e1;
+}
+
+.report-status-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    color: #94a3b8;
+}
+
+.report-status-close:hover {
+    background-color: #334155;
+    color: #f1f5f9;
+}
+
+.report-status-close:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
 }
 
 .report-status[hidden] {
