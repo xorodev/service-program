@@ -221,19 +221,19 @@
     function buildMessage(compact) {
         const form = readForm();
         const parts = [
-            'REPORTE - PROGRAMA DEL SERVICIO',
-            `Tipo: ${form.type}`
+            'REPORTE | PROGRAMA DEL SERVICIO',
+            `Tipo de reporte: ${form.type}`
         ];
-        if (form.name) parts.push(`Enviado por: ${form.name}`);
-        parts.push('', 'QUÉ PASÓ', form.description);
-        if (form.expected) parts.push('', 'QUÉ ESPERABA QUE PASARA', form.expected);
-        if (form.steps) parts.push('', 'PASOS PARA REPETIRLO', form.steps);
+        if (form.name) parts.push(`Enviado por la persona: ${form.name}`);
+        parts.push('', '--- DESCRIPCIÓN DEL REPORTE ---', form.description);
+        if (form.expected) parts.push('', '--- RESULTADO ESPERADO ---', form.expected);
+        if (form.steps) parts.push('', '--- PASOS PARA REPETIR LA FALLA ---', form.steps);
         if (form.includeTech) parts.push('', '--- DETALLES TÉCNICOS ---', formatSections(collectSections(), compact));
         return parts.join('\n');
     }
 
     function buildSubject() {
-        return `Reporte (${readForm().type}) - Programa del Servicio`;
+        return `Reporte (${readForm().type}) | Programa del Servicio`;
     }
 
     function setTone(element, tone) {
