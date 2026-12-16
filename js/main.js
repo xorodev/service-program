@@ -59,7 +59,10 @@
         const author = document.createElement('strong');
         author.textContent = CREDITS_AUTHOR;
         const updateLine = createInfoLine('Latest Update: ', '');
-        footer.append(`${CREDITS_LABEL} `, author, createInfoLine('Version: ', APP_VERSION), updateLine);
+        const credits = document.createElement('span');
+        credits.className = 'site-created';
+        credits.append(`${CREDITS_LABEL} `, author);
+        footer.append(createInfoLine('Version: ', APP_VERSION), updateLine, credits);
         appElement.after(footer);
         ServiceProgram.lastUpdate.load(text => {
             if (!text) return;
