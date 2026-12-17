@@ -984,6 +984,10 @@ html.sync-open {
     resize: vertical;
 }
 
+.report-dialog textarea {
+    max-height: 240px;
+}
+
 .report-dialog textarea::placeholder,
 .report-dialog input::placeholder {
     color: #64748b;
