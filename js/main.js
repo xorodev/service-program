@@ -40,7 +40,7 @@
     const resetButton = document.getElementById('btn-reset');
     const CREDITS_LABEL = 'Created by:';
     const CREDITS_AUTHOR = 'Wilfredo Rodríguez Barahona';
-    const APP_VERSION = 'v1.0.0-stable';
+    const APP_VERSION = 'v1.0.0';
     let exporting = false;
 
     function createInfoLine(label, value) {
@@ -369,6 +369,9 @@
     backToTop?.init();
     report?.init({ getSnapshot: programState.snapshot, getWeekday: programState.getWeekday });
     connectionNotice?.init();
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
     scheduleDateRefresh();
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState !== 'visible') return;
