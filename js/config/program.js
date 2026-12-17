@@ -144,7 +144,7 @@
             DISPLAY_PX: 560,
             DOWNLOAD_PX: 1080,
             FILE_NAME: 'exported-code-qr_pds.png',
-            DATA_FILE_NAME: 'programa-del-servicio.spsync',
+            DATA_FILE_NAME: 'exported-logo_pds.spsync',
             DATA_FILE_EXTENSION: '.spsync',
             DATA_FILE_PREFIX: 'SPF',
             MAX_DATA_FILE_BYTES: 3 * 1024 * 1024,
