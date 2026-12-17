@@ -1,0 +1,481 @@
+(() => {
+    'use strict';
+
+    const { SYNC, FIELDS } = ServiceProgram.programConfig;
+    const { isOmitted, isValidValue } = ServiceProgram.textUtils;
+    const { formatLongDate } = ServiceProgram.dateUtils;
+    const { THEMES } = ServiceProgram.themeConfig;
+    const { syncCodec, qrCode, qrScanner, clipboard } = ServiceProgram;
+    const { Status } = syncCodec;
+    const { CameraFailure, ImageStatus } = qrScanner;
+
+    const TABS = Object.freeze({ SEND: 'send', RECEIVE: 'receive' });
+    const MEGABYTE = 1024 * 1024;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const SCAN_LABELS = Object.freeze({ idle: 'Escanear con la cámara', active: '¡Detener la cámara!' });
+
+    const CODE_MESSAGES = Object.freeze({
+        [Status.FOREIGN]: ['El código QR no es del Programa del Servicio', 'Solo se pueden leer los códigos QR creados desde la opción «Enviar» de esta página.'],
+        [Status.DAMAGED]: ['El código QR está incompleto o dañado', 'Genere uno nuevo en el otro dispositivo e inténtelo de nuevo.'],
+        [Status.NEWER]: ['El código QR es de una versión más reciente', 'Actualice la página o la aplicación en este dispositivo e inténtelo de nuevo.']
+    });
+    const CAMERA_MESSAGES = Object.freeze({
+        [CameraFailure.UNSUPPORTED]: ['La cámara no está disponible', 'Este navegador no permite usar la cámara aquí. Puede subir una imagen del código QR o pegar el texto del código QR.'],
+        [CameraFailure.DENIED]: ['Permiso de cámara denegado', 'Permita el acceso a la cámara en la configuración del navegador e inténtelo de nuevo, o suba una imagen del código QR.'],
+        [CameraFailure.NOT_FOUND]: ['No se encontró ninguna cámara', 'Suba una imagen del código QR o pegue el texto del código QR.'],
+        [CameraFailure.FAILED]: ['No fue posible iniciar la cámara', 'Cierre las aplicaciones que la estén usando e inténtelo de nuevo.']
+    });
+    const IMAGE_MESSAGES = Object.freeze({
+        [ImageStatus.INVALID]: ['Archivo no válido', `Elija una imagen (formatos aceptados: PNG, JPG o una captura de pantalla) de menos de ${SYNC.MAX_IMAGE_BYTES / MEGABYTE}MB.`],
+        [ImageStatus.EMPTY]: ['No se encontró ningún código QR', 'Asegúrese de que el código QR se vea completo, nítido y sin reflejos.']
+    });
+
+    const icon = paths => `<svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+    const ICONS = Object.freeze({
+        close: icon('<path d="M6 6l12 12"></path><path d="M18 6L6 18"></path>'),
+        share: icon('<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>'),
+        download: icon('<path d="M12 4v12M7 11l5 5 5-5"></path><path d="M4 20h16"></path>'),
+        copy: icon('<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
+        camera: icon('<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13" r="3.5"></circle>'),
+        image: icon('<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path>'),
+        check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"></path>'),
+        paste: icon('<rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 4.5h6M9 11h6M9 15h4"></path>')
+    });
+
+    let dialog = null;
+    let elements = null;
+    let options = null;
+    let scanner = null;
+    let scanToken = 0;
+    let statusTimer = null;
+    let currentText = '';
+    let lastRejected = '';
+    let pending = null;
+    let busy = false;
+
+    function template() {
+        return `
+        <form class="report-form" method="dialog" novalidate>
+            <header class="report-header">
+                <div>
+                    <h2 id="sync-title">Sincronizar dispositivos</h2>
+                    <p>Comparta su programa a otro dispositivo sin registrarse.</p>
+                </div>
+                <button type="button" class="report-close" data-sync-close aria-label="Cerrar" title="Cerrar">${ICONS.close}</button>
+            </header>
+            <div class="report-content">
+                <div class="sync-tabs" role="tablist" aria-label="Modo de sincronización">
+                    <button type="button" role="tab" id="sync-tab-send" data-sync-tab="send" aria-controls="sync-panel-send" aria-selected="true">Enviar</button>
+                    <button type="button" role="tab" id="sync-tab-receive" data-sync-tab="receive" aria-controls="sync-panel-receive" aria-selected="false" tabindex="-1">Recibir</button>
+                </div>
+                <section id="sync-panel-send" role="tabpanel" aria-labelledby="sync-tab-send" class="sync-panel">
+                    <p class="sync-lead">En el otro dispositivo abra la página, toque «Sincronizar con otro dispositivo», elija «Recibir» y escanee este código QR.</p>
+                    <div id="sync-qr-box" class="sync-qr-box"></div>
+                    <p id="sync-qr-meta" class="sync-meta"></p>
+                    <div class="sync-actions">
+                        <button type="button" class="report-send report-send--whatsapp" data-sync-action="share">${ICONS.share}<span>Compartir</span></button>
+                        <button type="button" class="report-send report-send--mail" data-sync-action="download">${ICONS.download}<span>Descargar imagen</span></button>
+                        <button type="button" class="report-send report-send--copy" data-sync-action="copy">${ICONS.copy}<span>¡Copiar código QR!</span></button>
+                    </div>
+                </section>
+                <section id="sync-panel-receive" role="tabpanel" aria-labelledby="sync-tab-receive" class="sync-panel" hidden>
+                    <p class="sync-lead">Escanee el código QR que aparece en la opción «Enviar» del otro dispositivo.</p>
+                    <div id="sync-camera" class="sync-camera" hidden>
+                        <video id="sync-video" playsinline muted></video>
+                        <span class="sync-camera-frame" aria-hidden="true"></span>
+                    </div>
+                    <div class="sync-actions">
+                        <button type="button" id="sync-scan" class="report-send report-send--mail">${ICONS.camera}<span>${SCAN_LABELS.idle}</span></button>
+                        <button type="button" id="sync-upload" class="report-send report-send--sms">${ICONS.image}<span>Subir imagen del código QR</span></button>
+                    </div>
+                    <input type="file" id="sync-file" accept="image/*" hidden>
+                    <label class="report-field">
+                        <span class="report-label">Pegar código QR <em>(opcional)</em></span>
+                        <textarea id="sync-paste" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Pegue aquí el código QR que copió en el otro dispositivo..."></textarea>
+                    </label>
+                    <button type="button" id="sync-read" class="report-send report-send--copy">${ICONS.paste}<span>¡Comprobar código QR!</span></button>
+                    <div id="sync-found" class="sync-found" hidden>
+                        <p class="sync-found-title">Datos recibidos del código QR</p>
+                        <dl id="sync-summary" class="sync-summary"></dl>
+                        <p class="sync-warning">¡Al aplicarlos se reemplazarán los valores actuales de este dispositivo!</p>
+                        <div class="sync-actions">
+                            <button type="button" id="sync-apply" class="report-send report-send--mail">${ICONS.check}<span>¡Aplicar en este dispositivo!</span></button>
+                            <button type="button" id="sync-discard" class="report-send report-send--copy">Cancelar</button>
+                        </div>
+                    </div>
+                </section>
+                <p class="sync-notice" role="note"><strong>Las imágenes no se pueden transferir.</strong> El logotipo personalizado y los colores tomados de él no se incluyen. Deberá subirlo de nuevo en el otro dispositivo. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p>
+                <div id="sync-status" class="report-status" role="status" aria-live="polite" hidden></div>
+            </div>
+        </form>`;
+    }
+
+    function hideStatus() {
+        clearTimeout(statusTimer);
+        elements.status.hidden = true;
+    }
+
+    function showStatus(tone, title, message) {
+        const { status } = elements;
+        status.hidden = false;
+        status.dataset.tone = tone;
+        status.replaceChildren();
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const text = document.createElement('span');
+        text.textContent = message;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'report-status-close';
+        close.setAttribute('aria-label', 'Cerrar notificación');
+        close.title = 'Cerrar notificación';
+        close.innerHTML = ICONS.close;
+        close.addEventListener('click', hideStatus);
+        status.append(heading, text, close);
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(hideStatus, Math.min(SYNC.STATUS_MAX_MS, SYNC.STATUS_MIN_MS + message.length * SYNC.STATUS_MS_PER_CHARACTER));
+        status.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    function showMessage(tone, [title, message]) {
+        showStatus(tone, title, message);
+    }
+
+    function namedCount(values) {
+        return FIELDS.filter(field => !isOmitted(values[field.id]) && isValidValue(values[field.id])).length;
+    }
+
+    function renderSummary(data) {
+        const rows = [
+            ['Título:', data.title],
+            ['Fecha:', formatLongDate(data.date)],
+            ['Tema seleccionado:', THEMES[data.theme].name],
+            ['Apartados con nombre:', `${namedCount(data.values)} de ${FIELDS.length}`]
+        ];
+        elements.summary.replaceChildren(...rows.flatMap(([label, value]) => {
+            const term = document.createElement('dt');
+            term.textContent = label;
+            const detail = document.createElement('dd');
+            detail.textContent = value;
+            return [term, detail];
+        }));
+    }
+
+    function renderCode() {
+        const data = options.getData();
+        currentText = syncCodec.encode(data);
+        const canvas = qrCode.render(currentText, SYNC.DISPLAY_PX);
+        elements.sendButtons.forEach(button => {
+            button.disabled = canvas === null;
+        });
+        if (canvas === null) {
+            elements.qrBox.replaceChildren();
+            elements.meta.textContent = '';
+            showStatus('error', 'No fue posible crear el código QR', 'Hay demasiada información para un solo código QR. Reduzca los textos e inténtelo de nuevo.');
+            return;
+        }
+        canvas.className = 'sync-qr';
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', 'Código QR para sincronizar el programa');
+        elements.qrBox.replaceChildren(canvas);
+        elements.meta.textContent = `${namedCount(data.values)} de ${FIELDS.length} apartados con nombre · Tema seleccionado: ${THEMES[data.theme].name}`;
+    }
+
+    function saveBlob(blob) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = SYNC.FILE_NAME;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function readFooterLines() {
+        return [...document.querySelectorAll('.site-credits > span:not([hidden])')].map(line => ({
+            label: line.firstChild.textContent,
+            value: line.querySelector('strong').textContent
+        }));
+    }
+
+    async function createImageBlob() {
+        const canvas = qrCode.render(currentText, SYNC.DOWNLOAD_PX);
+        return canvas === null ? null : qrCode.toBlob(await qrCode.withFooter(canvas, readFooterLines()));
+    }
+
+    function reportSaved(prefix) {
+        showStatus('success', '¡Imagen del código QR guardada!', `${prefix}Ábrala en el otro dispositivo desde «Recibir» y «Subir imagen del código QR».`);
+    }
+
+    function reportImageFailure() {
+        showStatus('error', 'No fue posible crear la imagen', 'Inténtelo de nuevo o utilice la opción «¡Copiar código QR!».');
+    }
+
+    async function downloadCode() {
+        const blob = await createImageBlob();
+        if (blob === null) {
+            reportImageFailure();
+            return;
+        }
+        saveBlob(blob);
+        reportSaved('');
+    }
+
+    async function shareCode() {
+        const blob = await createImageBlob();
+        if (blob === null) {
+            reportImageFailure();
+            return;
+        }
+        const file = new File([blob], SYNC.FILE_NAME, { type: 'image/png' });
+        if (!navigator.canShare?.({ files: [file] })) {
+            saveBlob(blob);
+            reportSaved('Su dispositivo no permite compartir directamente. ');
+            return;
+        }
+        try {
+            await navigator.share({ files: [file], title: 'Programa del Servicio', text: SYNC.SHARE_TEXT });
+            showStatus('success', '¡Código QR compartido!', 'En el otro dispositivo abra la imagen desde «Recibir» y «Subir imagen del código QR».');
+        } catch (error) {
+            if (error.name === 'AbortError') return;
+            saveBlob(blob);
+            reportSaved('No fue posible compartir directamente. ');
+        }
+    }
+
+    async function copyCode() {
+        const copied = await clipboard.copyText(currentText);
+        if (copied) {
+            showStatus('success', '¡Código QR copiado!', 'Envíelo al otro dispositivo (por ejemplo, por WhatsApp). Allí elija «Recibir» y péguelo en el cuadro «Pegar código QR».');
+            return;
+        }
+        showStatus('error', 'No se pudo copiar el código QR', 'Utilice las opciones «Compartir» o «Descargar imagen» para enviar la imagen del código QR.');
+    }
+
+    async function runSendAction(action) {
+        if (busy) return;
+        busy = true;
+        try {
+            await action();
+        } finally {
+            busy = false;
+        }
+    }
+
+    function discardPending() {
+        pending = null;
+        elements.found.hidden = true;
+    }
+
+    function showPending(data) {
+        pending = data;
+        renderSummary(data);
+        elements.found.hidden = false;
+        showStatus('success', '¡Código QR leído correctamente!', 'Revise los datos y toque «Aplicar en este dispositivo» para terminar.');
+        elements.found.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    function evaluate(text) {
+        const decoded = syncCodec.decode(text);
+        const clean = decoded.status === Status.OK ? options.sanitize(decoded.data) : null;
+        if (clean === null) {
+            showMessage('error', CODE_MESSAGES[decoded.status === Status.OK ? Status.DAMAGED : decoded.status]);
+            return false;
+        }
+        showPending(clean);
+        return true;
+    }
+
+    function updateScanButton() {
+        elements.scan.querySelector('span').textContent = scanner ? SCAN_LABELS.active : SCAN_LABELS.idle;
+    }
+
+    function stopScan() {
+        scanToken += 1;
+        if (scanner) scanner.stop();
+        scanner = null;
+        elements.camera.hidden = true;
+        updateScanButton();
+    }
+
+    function handleScanned(text) {
+        if (text === lastRejected) return;
+        if (evaluate(text)) {
+            stopScan();
+            return;
+        }
+        lastRejected = text;
+    }
+
+    async function toggleScan() {
+        if (scanner) {
+            stopScan();
+            return;
+        }
+        discardPending();
+        hideStatus();
+        lastRejected = '';
+        scanToken += 1;
+        const token = scanToken;
+        elements.scan.disabled = true;
+        elements.camera.hidden = false;
+        const result = await qrScanner.startCamera(elements.video, handleScanned);
+        elements.scan.disabled = false;
+        if (token !== scanToken) {
+            if (result.ok) result.stop();
+            return;
+        }
+        if (!result.ok) {
+            elements.camera.hidden = true;
+            showMessage('error', CAMERA_MESSAGES[result.reason]);
+            return;
+        }
+        scanner = result;
+        updateScanButton();
+    }
+
+    async function readFile(file) {
+        if (!file) return;
+        stopScan();
+        discardPending();
+        hideStatus();
+        const result = await qrScanner.readImage(file);
+        elements.file.value = '';
+        if (result.status === ImageStatus.OK) {
+            evaluate(result.text);
+            return;
+        }
+        showMessage('error', IMAGE_MESSAGES[result.status]);
+    }
+
+    function readPasted() {
+        stopScan();
+        discardPending();
+        hideStatus();
+        if (!elements.paste.value.trim()) {
+            showStatus('error', 'Falta el código QR', 'Pegue primero el código que copió en el otro dispositivo.');
+            elements.paste.focus();
+            return;
+        }
+        if (evaluate(elements.paste.value)) elements.paste.value = '';
+    }
+
+    function applyPending() {
+        if (pending === null) return;
+        if (options.onApply(pending)) dialog.close();
+    }
+
+    function setTab(name) {
+        stopScan();
+        discardPending();
+        hideStatus();
+        elements.tabs.forEach(tab => {
+            const selected = tab.dataset.syncTab === name;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+        });
+        elements.sendPanel.hidden = name !== TABS.SEND;
+        elements.receivePanel.hidden = name !== TABS.RECEIVE;
+        if (name === TABS.SEND) renderCode();
+    }
+
+    function lockScroll(locked) {
+        const root = document.documentElement;
+        if (locked) root.style.setProperty('--scrollbar-width', `${window.innerWidth - root.clientWidth}px`);
+        root.classList.toggle('sync-open', locked);
+    }
+
+    function open() {
+        if (dialog.open) return;
+        lockScroll(true);
+        dialog.showModal();
+        setTab(TABS.SEND);
+    }
+
+    function handleClose() {
+        stopScan();
+        discardPending();
+        hideStatus();
+        elements.paste.value = '';
+        elements.file.value = '';
+        lockScroll(false);
+    }
+
+    function handleTabKeys(event) {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        const names = elements.tabs.map(tab => tab.dataset.syncTab);
+        const current = names.indexOf(event.target.dataset.syncTab);
+        if (current < 0) return;
+        event.preventDefault();
+        const next = (current + (event.key === 'ArrowRight' ? 1 : -1) + names.length) % names.length;
+        setTab(names[next]);
+        elements.tabs[next].focus();
+    }
+
+    function bind(openButton) {
+        openButton.addEventListener('click', open);
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog || event.target.closest('[data-sync-close]')) dialog.close();
+        });
+        dialog.addEventListener('close', handleClose);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopScan();
+        });
+        elements.tabs.forEach(tab => tab.addEventListener('click', () => setTab(tab.dataset.syncTab)));
+        dialog.querySelector('.sync-tabs').addEventListener('keydown', handleTabKeys);
+        const sendActions = { share: shareCode, download: downloadCode, copy: copyCode };
+        elements.sendButtons.forEach(button => {
+            button.addEventListener('click', () => runSendAction(sendActions[button.dataset.syncAction]));
+        });
+        elements.scan.addEventListener('click', toggleScan);
+        elements.upload.addEventListener('click', () => elements.file.click());
+        elements.file.addEventListener('change', () => readFile(elements.file.files[0]));
+        elements.read.addEventListener('click', readPasted);
+        elements.apply.addEventListener('click', applyPending);
+        elements.discard.addEventListener('click', () => {
+            discardPending();
+            hideStatus();
+        });
+    }
+
+    function init(config) {
+        const openButton = document.getElementById('btn-sync');
+        if (typeof HTMLDialogElement === 'undefined' || !qrCode.isAvailable()) {
+            openButton.hidden = true;
+            return;
+        }
+        options = config;
+        dialog = document.createElement('dialog');
+        dialog.id = 'sync-dialog';
+        dialog.className = 'report-dialog sync-dialog';
+        dialog.setAttribute('aria-labelledby', 'sync-title');
+        dialog.dataset.noSwipe = '';
+        dialog.innerHTML = template();
+        document.body.append(dialog);
+        elements = {
+            tabs: [...dialog.querySelectorAll('[data-sync-tab]')],
+            sendPanel: dialog.querySelector('#sync-panel-send'),
+            receivePanel: dialog.querySelector('#sync-panel-receive'),
+            qrBox: dialog.querySelector('#sync-qr-box'),
+            meta: dialog.querySelector('#sync-qr-meta'),
+            sendButtons: [...dialog.querySelectorAll('[data-sync-action]')],
+            camera: dialog.querySelector('#sync-camera'),
+            video: dialog.querySelector('#sync-video'),
+            scan: dialog.querySelector('#sync-scan'),
+            upload: dialog.querySelector('#sync-upload'),
+            file: dialog.querySelector('#sync-file'),
+            paste: dialog.querySelector('#sync-paste'),
+            read: dialog.querySelector('#sync-read'),
+            found: dialog.querySelector('#sync-found'),
+            summary: dialog.querySelector('#sync-summary'),
+            apply: dialog.querySelector('#sync-apply'),
+            discard: dialog.querySelector('#sync-discard'),
+            status: dialog.querySelector('#sync-status')
+        };
+        bind(openButton);
+    }
+
+    ServiceProgram.syncDialog = Object.freeze({ init });
+})();
+// Created by: @xorodev (CipherCoreDev). 2026

@@ -1,0 +1,136 @@
+(() => {
+    'use strict';
+
+    const { SCAN_INTERVAL_MS, SCAN_MAX_PX, IMAGE_MAX_PX, MAX_IMAGE_BYTES } = ServiceProgram.programConfig.SYNC;
+
+    const CameraFailure = Object.freeze({ UNSUPPORTED: 'unsupported', DENIED: 'denied', NOT_FOUND: 'not-found', FAILED: 'failed' });
+    const ImageStatus = Object.freeze({ OK: 'ok', INVALID: 'invalid', EMPTY: 'empty' });
+    const DENIED_ERRORS = ['NotAllowedError', 'SecurityError'];
+    const MISSING_ERRORS = ['NotFoundError', 'OverconstrainedError', 'DevicesNotFoundError'];
+    const DECODER_URL = 'js/vendor/jsQR.min.js';
+
+    let decoderLoading = null;
+
+    function isDecoderAvailable() {
+        return typeof jsQR === 'function';
+    }
+
+    function isCameraSupported() {
+        return window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia);
+    }
+
+    function loadDecoder() {
+        if (isDecoderAvailable()) return Promise.resolve(true);
+        if (decoderLoading === null) {
+            decoderLoading = new Promise(resolve => {
+                const script = document.createElement('script');
+                script.src = DECODER_URL;
+                script.async = true;
+                script.onload = () => resolve(isDecoderAvailable());
+                script.onerror = () => {
+                    script.remove();
+                    decoderLoading = null;
+                    resolve(false);
+                };
+                document.head.append(script);
+            });
+        }
+        return decoderLoading;
+    }
+
+    function classify(error) {
+        if (DENIED_ERRORS.includes(error?.name)) return CameraFailure.DENIED;
+        if (MISSING_ERRORS.includes(error?.name)) return CameraFailure.NOT_FOUND;
+        return CameraFailure.FAILED;
+    }
+
+    function stopStream(stream) {
+        if (stream) stream.getTracks().forEach(track => track.stop());
+    }
+
+    function fitSize(width, height, limit) {
+        const scale = Math.min(1, limit / Math.max(width, height));
+        return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+    }
+
+    async function startCamera(video, onCode) {
+        if (!isCameraSupported() || !(await loadDecoder())) return { ok: false, reason: CameraFailure.UNSUPPORTED };
+        let stream = null;
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+            });
+            video.srcObject = stream;
+            await video.play();
+        } catch (error) {
+            stopStream(stream);
+            video.srcObject = null;
+            return { ok: false, reason: classify(error) };
+        }
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        let active = true;
+        let frame = 0;
+        let lastScan = 0;
+        const tick = time => {
+            if (!active) return;
+            frame = requestAnimationFrame(tick);
+            if (time - lastScan < SCAN_INTERVAL_MS || video.readyState < 2 || !video.videoWidth) return;
+            lastScan = time;
+            const { width, height } = fitSize(video.videoWidth, video.videoHeight, SCAN_MAX_PX);
+            canvas.width = width;
+            canvas.height = height;
+            context.drawImage(video, 0, 0, width, height);
+            const found = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'dontInvert' });
+            if (found) onCode(found.data);
+        };
+        frame = requestAnimationFrame(tick);
+        const stop = () => {
+            active = false;
+            cancelAnimationFrame(frame);
+            stopStream(stream);
+            video.srcObject = null;
+        };
+        return { ok: true, stop };
+    }
+
+    function loadImage(file) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const image = new Image();
+            image.onload = () => {
+                URL.revokeObjectURL(url);
+                resolve(image);
+            };
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error('Image could not be loaded'));
+            };
+            image.src = url;
+        });
+    }
+
+    async function readImage(file) {
+        const isImage = file && typeof file.type === 'string' && file.type.startsWith('image/');
+        if (!isImage || file.size > MAX_IMAGE_BYTES) return { status: ImageStatus.INVALID, text: null };
+        if (!(await loadDecoder())) return { status: ImageStatus.INVALID, text: null };
+        try {
+            const image = await loadImage(file);
+            const { width, height } = fitSize(image.naturalWidth, image.naturalHeight, IMAGE_MAX_PX);
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            context.drawImage(image, 0, 0, width, height);
+            const found = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'attemptBoth' });
+            return found ? { status: ImageStatus.OK, text: found.data } : { status: ImageStatus.EMPTY, text: null };
+        } catch (error) {
+            console.warn('QR image could not be read:', error);
+            return { status: ImageStatus.INVALID, text: null };
+        }
+    }
+
+    ServiceProgram.qrScanner = Object.freeze({ CameraFailure, ImageStatus, isCameraSupported, startCamera, readImage });
+})();
+// Created by: @xorodev (CipherCoreDev). 2026
