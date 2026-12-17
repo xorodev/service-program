@@ -985,7 +985,13 @@ html.sync-open {
 }
 
 .report-dialog textarea {
-    max-height: 240px;
+    max-height: calc(3 * 1.5em + 22px);
+}
+
+#report-expected,
+#report-steps,
+#sync-paste {
+    max-height: calc(2 * 1.5em + 22px);
 }
 
 .report-dialog textarea::placeholder,
