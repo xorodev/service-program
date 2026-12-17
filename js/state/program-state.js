@@ -293,6 +293,68 @@
         return true;
     }
 
+    function exportData() {
+        return {
+            date,
+            weekday,
+            theme,
+            order: [...order],
+            title: effectiveTitle(title),
+            logoSize,
+            logoCustomPx,
+            borderMode: logoBorderMode === BORDER_MODES.DOMINANT ? BORDER_MODES.THEME : logoBorderMode,
+            borderColor: logoBorderColor,
+            values: { ...values }
+        };
+    }
+
+    function sanitizeImport(candidate) {
+        if (!isPlainObject(candidate) || !isPlainObject(candidate.values)) return null;
+        const validBorderMode = candidate.borderMode === BORDER_MODES.THEME || candidate.borderMode === BORDER_MODES.CUSTOM;
+        const valid = isValidWeekday(candidate.weekday) &&
+            isValidTheme(candidate.theme) &&
+            isValidOrder(candidate.order) &&
+            typeof candidate.title === 'string' &&
+            Object.hasOwn(LOGO_SIZES, candidate.logoSize) &&
+            Number.isFinite(candidate.logoCustomPx) &&
+            validBorderMode &&
+            isValidBorderColor(candidate.borderColor) &&
+            FIELDS.every(field => typeof candidate.values[field.id] === 'string');
+        if (!valid) return null;
+        const keepsDate = typeof candidate.date === 'string' && isValidIsoDate(candidate.date) && !isPastDate(candidate.date);
+        return {
+            date: keepsDate ? candidate.date : getNextWeekdayIso(candidate.weekday),
+            weekday: candidate.weekday,
+            theme: candidate.theme,
+            order: [...candidate.order],
+            title: effectiveTitle(sanitizeTitle(candidate.title)),
+            logoSize: candidate.logoSize,
+            logoCustomPx: clampLogoPx(candidate.logoCustomPx),
+            borderMode: candidate.borderMode,
+            borderColor: candidate.borderColor.toLowerCase(),
+            values: Object.fromEntries(FIELDS.map(field => [field.id, sanitizeValue(candidate.values[field.id])]))
+        };
+    }
+
+    function importData(candidate) {
+        const clean = sanitizeImport(candidate);
+        if (clean === null) return false;
+        weekday = clean.weekday;
+        date = clean.date;
+        theme = clean.theme;
+        order = [...clean.order];
+        title = clean.title;
+        logoSize = clean.logoSize;
+        logoCustomPx = clean.logoCustomPx;
+        logoBorderMode = clean.borderMode;
+        logoBorderColor = clean.borderColor;
+        FIELDS.forEach(field => {
+            values[field.id] = clean.values[field.id];
+        });
+        persist();
+        return true;
+    }
+
     function reset() {
         applyDefaults();
         customLogo = null;
@@ -301,6 +363,6 @@
         persist();
     }
 
-    ServiceProgram.programState = Object.freeze({ init, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, getLogoSize, setLogoSize, setCustomLogo, getLogoBorder, setLogoBorder, detectDominantColor, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
+    ServiceProgram.programState = Object.freeze({ init, exportData, sanitizeImport, importData, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, getLogoSize, setLogoSize, setCustomLogo, getLogoBorder, setLogoBorder, detectDominantColor, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
