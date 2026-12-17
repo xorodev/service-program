@@ -2,7 +2,7 @@
     'use strict';
 
     const DISMISSED_KEY = 'installPromptDismissedAt';
-    const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+    const SNOOZE_MS = 8 * 24 * 60 * 60 * 1000;
     const SHOW_DELAY_MS = 2500;
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const STANDALONE_QUERIES = ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'];
