@@ -125,7 +125,8 @@
                         </div>
                     </div>
                 </section>
-                <p class="sync-notice" role="note"><strong>El código QR no incluye el logotipo personalizado ni el color de borde tomado de él.</strong> Para transferirlos utilice «Archivo con logotipo», el archivo va cifrado y solo se abre con el código QR. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p></div>
+                <p class="sync-notice" role="note"><strong>El código QR no incluye el logotipo personalizado ni el color de borde tomado de él.</strong> Para transferirlos utilice «Archivo con logotipo», el archivo va cifrado y solo se abre con el código QR. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p>
+                <div id="sync-status" class="report-status" role="status" aria-live="polite" hidden></div>
             </div>
         </form>`;
     }
