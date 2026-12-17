@@ -2697,7 +2697,8 @@ html.sync-open {
     gap: 8px;
 }
 
-.sync-actions .report-send--copy {
+.sync-actions .report-send--copy,
+.sync-actions #sync-send-file {
     grid-column: 1 / -1;
 }
 
