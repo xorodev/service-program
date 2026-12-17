@@ -134,6 +134,24 @@
             MAX_ZOOM: 6,
             ACCEPT: 'image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.svg'
         }),
+        SYNC: Object.freeze({
+            PREFIX: 'SPS',
+            FORMAT_VERSION: 1,
+            MAX_CODE_LENGTH: 2600,
+            MAX_MODULES: 129,
+            QUIET_MODULES: 4,
+            DISPLAY_PX: 560,
+            DOWNLOAD_PX: 1080,
+            FILE_NAME: 'exported-code-qr_pds.png',
+            SHARE_TEXT: 'Código para sincronizar los datos para el Programa del Servicio. Ábralo en la página y elija «Recibir».',
+            SCAN_INTERVAL_MS: 120,
+            SCAN_MAX_PX: 720,
+            IMAGE_MAX_PX: 1600,
+            MAX_IMAGE_BYTES: 15 * 1024 * 1024,
+            STATUS_MIN_MS: 4000,
+            STATUS_MAX_MS: 10000,
+            STATUS_MS_PER_CHARACTER: 60
+        }),
         FOOTER: Object.freeze({
             quote: 'Gracias por su participación en los privilegios del Señor.',
             blessing: '¡Él les use con poder! 🙏'
