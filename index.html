@@ -219,6 +219,10 @@
                     <svg class="icon w-4 h-4" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                     <span>Ver vista previa</span>
                 </button>
+                <button type="button" id="btn-sync" class="sync-open-btn">
+                    <svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8"></path><path d="M20 4v4h-4"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 16"></path><path d="M4 20v-4h4"></path></svg>
+                    <span>Sincronizar con otro dispositivo</span>
+                </button>
                 <button type="button" id="btn-reset" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-100 transition-all">¡Restablecer valores!</button>
             </div>
                 </div>
@@ -341,6 +345,10 @@
     <script src="js/services/logo-color.js"></script>
     <script src="js/services/clipboard.js"></script>
     <script src="js/services/last-update.js"></script>
+    <script src="js/vendor/qrcode.min.js"></script>
+    <script src="js/services/sync-codec.js"></script>
+    <script src="js/services/qr-code.js"></script>
+    <script src="js/services/qr-scanner.js"></script>
     <script src="js/state/program-state.js"></script>
     <script src="js/services/share-text.js"></script>
     <script src="js/ui/toast.js"></script>
@@ -351,6 +359,7 @@
     <script src="js/ui/install-prompt.js"></script>
     <script src="js/ui/back-to-top.js"></script>
     <script src="js/ui/report.js"></script>
+    <script src="js/ui/sync-dialog.js"></script>
     <script src="js/ui/connection-notice.js"></script>
     <script src="js/ui/title-fit.js"></script>
     <script src="js/ui/program-view.js"></script>

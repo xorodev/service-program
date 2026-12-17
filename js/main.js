@@ -16,6 +16,7 @@
         previewNotice,
         installThanks,
         installPrompt,
+        syncDialog,
         backToTop,
         report,
         connectionNotice,
@@ -300,6 +301,22 @@
         toast.show(`¡El logotipo se restableció al del tema ${themeName}!`);
     }
 
+    function handleSyncApply(data) {
+        if (!programState.importData(data)) {
+            toast.show('No fue posible aplicar los datos. Inténtelo nuevamente...');
+            return false;
+        }
+        const snapshot = programState.snapshot();
+        themeManager.apply(snapshot.theme);
+        programView.render(snapshot, programState.getLogo());
+        editor.sync(snapshot, programState.getWeekday());
+        titleEditor.sync(programState.getTitle());
+        logoEditor.sync();
+        updateResetButton();
+        toast.show('¡Los datos se sincronizaron correctamente! Las imágenes no se transfieren. Suba su logotipo de nuevo si lo necesita.');
+        return true;
+    }
+
     function bindControls() {
         document.getElementById('preview-view').addEventListener('click', event => {
             const button = event.target.closest('[data-theme]');
@@ -370,6 +387,11 @@
     previewNotice?.init();
     installThanks?.init();
     installPrompt?.init();
+    syncDialog?.init({
+        getData: programState.exportData,
+        sanitize: programState.sanitizeImport,
+        onApply: handleSyncApply
+    });
     backToTop?.init();
     report?.init({ getSnapshot: programState.snapshot, getWeekday: programState.getWeekday });
     connectionNotice?.init();
