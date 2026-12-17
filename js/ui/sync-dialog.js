@@ -44,7 +44,9 @@
         [Status.LOCKED]: ['No fue posible abrir el archivo', 'Escanee primero el código QR más reciente de «Enviar» en el otro dispositivo y luego suba el archivo.']
     });
     const PENDING_MESSAGE = 'Revise los datos y toque «Aplicar en este dispositivo» para terminar.';
-    const PENDING_LOGO_HINT = ' Para incluir el logotipo, suba antes el archivo.';
+    const MEDIA_TITLE = '¡Se detectó contenido multimedia!';
+    const MEDIA_MESSAGE = 'El código QR se leyó correctamente e incluye un logotipo y un borde personalizado en un archivo adicional. Para aplicarlos, presione «Subir imagen o archivo» y elija el archivo .spsync generado con el botón «Archivo con logotipo», no la imagen del código QR. Luego presione «Aplicar en este dispositivo».';
+    const MEDIA_PENDING_ROW = ['Contenido multimedia:', 'Pendiente: suba el archivo con el logotipo'];
     const OWN_CODE_MESSAGE = ['El código QR se creó en este dispositivo', 'No es necesario sincronizar los mismos datos en el mismo dispositivo. Escanee o pegue el código QR en otro dispositivo, no en este.'];
     const OWN_FILE_MESSAGE = ['El archivo se creó en este dispositivo', 'No es necesario sincronizar el mismo logotipo y los mismos datos en el mismo dispositivo. Suba el archivo en otro dispositivo, no en este.'];
 
@@ -97,7 +99,7 @@
                         <button type="button" class="report-send report-send--whatsapp" data-sync-action="share">${ICONS.share}<span>Compartir</span></button>
                         <button type="button" class="report-send report-send--mail" data-sync-action="download">${ICONS.download}<span>Descargar imagen</span></button>
                         <button type="button" class="report-send report-send--copy" data-sync-action="copy">${ICONS.copy}<span>¡Copiar código QR!</span></button>
-                        <button type="button" id="sync-send-file" class="report-send report-send--sms">${ICONS.file}<span>Archivo con logotipo</span></button>
+                        <button type="button" id="sync-send-file" class="report-send report-send--sms" title="Disponible cuando haya subido un logotipo personalizado">${ICONS.file}<span>Archivo con logotipo</span></button>
                     </div>
                 </section>
                 <section id="sync-panel-receive" role="tabpanel" aria-labelledby="sync-tab-receive" class="sync-panel" hidden>
@@ -167,7 +169,7 @@
         return FIELDS.filter(field => !isOmitted(values[field.id]) && isValidValue(values[field.id])).length;
     }
 
-    function renderSummary(data) {
+    function renderSummary(data, awaitingFile) {
         const rows = [
             ['Título:', data.title],
             ['Fecha:', formatLongDate(data.date)],
@@ -176,6 +178,8 @@
         ];
         if (Object.hasOwn(data, 'logo')) {
             rows.push(['Logotipo:', data.logo ? 'Personalizado' : 'Del tema'], ['Borde del logotipo:', BORDER_LABELS[data.borderMode]]);
+        } else if (awaitingFile) {
+            rows.push(MEDIA_PENDING_ROW);
         }
         elements.summary.replaceChildren(...rows.flatMap(([label, value]) => {
             const term = document.createElement('dt');
@@ -202,9 +206,10 @@
 
     function renderCode() {
         const data = options.getData();
-        currentText = syncCodec.encode(data, sessionKey);
+        const hasLogo = options.getFullData().logo !== null;
+        currentText = syncCodec.encode(data, hasLogo ? sessionKey : null);
         const canvas = qrCode.render(currentText, SYNC.DISPLAY_PX);
-        elements.sendFile.disabled = canvas === null;
+        elements.sendFile.disabled = canvas === null || !hasLogo;
         elements.sendButtons.forEach(button => {
             button.disabled = canvas === null;
         });
@@ -333,9 +338,9 @@
         elements.found.hidden = true;
     }
 
-    function showPending(data, readTitle, message) {
+    function showPending(data, readTitle, message, awaitingFile = false) {
         pending = data;
-        renderSummary(data);
+        renderSummary(data, awaitingFile);
         elements.found.hidden = false;
         showStatus('success', readTitle, message);
         elements.found.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
@@ -353,7 +358,11 @@
             return false;
         }
         scannedKey = decoded.key;
-        showPending(clean, '¡Código QR leído correctamente!', decoded.key === null ? PENDING_MESSAGE : `${PENDING_MESSAGE}${PENDING_LOGO_HINT}`);
+        if (decoded.key === null) {
+            showPending(clean, '¡Código QR leído correctamente!', PENDING_MESSAGE);
+        } else {
+            showPending(clean, MEDIA_TITLE, MEDIA_MESSAGE, true);
+        }
         return true;
     }
 
