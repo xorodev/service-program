@@ -155,7 +155,7 @@
             IMAGE_MAX_PX: 1600,
             MAX_IMAGE_BYTES: 15 * 1024 * 1024,
             STATUS_MIN_MS: 4000,
-            STATUS_MAX_MS: 10000,
+            STATUS_MAX_MS: 26000,
             STATUS_MS_PER_CHARACTER: 60
         }),
         FOOTER: Object.freeze({
