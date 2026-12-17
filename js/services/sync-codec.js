@@ -2,11 +2,16 @@
     'use strict';
 
     const { SYNC, FIELDS } = ServiceProgram.programConfig;
-    const { PREFIX, FORMAT_VERSION, MAX_CODE_LENGTH } = SYNC;
+    const { PREFIX, FORMAT_VERSION, MAX_CODE_LENGTH, DATA_FILE_PREFIX } = SYNC;
 
-    const Status = Object.freeze({ OK: 'ok', FOREIGN: 'foreign', DAMAGED: 'damaged', NEWER: 'newer' });
+    const Status = Object.freeze({ OK: 'ok', FOREIGN: 'foreign', DAMAGED: 'damaged', NEWER: 'newer', LOCKED: 'locked' });
     const PACKED_LENGTH = 11;
     const PART_COUNT = 3;
+    const FILE_LENGTH = PACKED_LENGTH + 2;
+    const KEY_BYTES = 32;
+    const IV_BYTES = 12;
+    const KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+    const FILE_AAD = new TextEncoder().encode(DATA_FILE_PREFIX);
     const BODY_PATTERN = /^[A-Za-z0-9_-]+$/;
     const CHECKSUM_PATTERN = /^[0-9a-z]{1,8}$/;
     const FIELD_INDEX = Object.freeze(Object.fromEntries(FIELDS.map((field, index) => [field.id, index])));
@@ -79,8 +84,9 @@
         };
     }
 
-    function encode(data) {
-        const bytes = encoder.encode(JSON.stringify(pack(data)));
+    function encode(data, key = null) {
+        const packed = key === null ? pack(data) : [...pack(data), key];
+        const bytes = encoder.encode(JSON.stringify(packed));
         return `${PREFIX}.${toBase64Url(bytes)}.${checksum(bytes)}`;
     }
 
@@ -96,6 +102,50 @@
         }
     }
 
+    function canEncrypt() {
+        return Boolean(window.crypto?.subtle);
+    }
+
+    function generateKey() {
+        return toBase64Url(window.crypto.getRandomValues(new Uint8Array(KEY_BYTES)));
+    }
+
+    function importKey(key, usage) {
+        return window.crypto.subtle.importKey('raw', fromBase64Url(key), 'AES-GCM', false, [usage]);
+    }
+
+    async function encryptFile(data, key) {
+        const iv = window.crypto.getRandomValues(new Uint8Array(IV_BYTES));
+        const plain = encoder.encode(JSON.stringify([...pack(data), data.logoMode, data.logo]));
+        const cipher = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: FILE_AAD }, await importKey(key, 'encrypt'), plain);
+        return `${DATA_FILE_PREFIX}\n${toBase64Url(iv)}\n${toBase64Url(new Uint8Array(cipher))}`;
+    }
+
+    function fileFingerprint(text) {
+        const content = text.trim();
+        return `f${content.split(/\r?\n/)[1]}:${content.length}`;
+    }
+
+    async function decryptFile(text, key) {
+        const parts = typeof text === 'string' ? text.trim().split(/\r?\n/) : [];
+        if (parts[0] !== DATA_FILE_PREFIX) return { status: Status.FOREIGN, data: null };
+        const [, iv, cipher] = parts;
+        if (parts.length !== PART_COUNT || !BODY_PATTERN.test(iv) || !BODY_PATTERN.test(cipher)) return { status: Status.DAMAGED, data: null };
+        if (key === null || !canEncrypt()) return { status: Status.LOCKED, data: null };
+        let packed = null;
+        try {
+            const plain = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64Url(iv), additionalData: FILE_AAD }, await importKey(key, 'decrypt'), fromBase64Url(cipher));
+            packed = JSON.parse(decoder.decode(plain));
+        } catch (error) {
+            return { status: Status.LOCKED, data: null };
+        }
+        if (!Array.isArray(packed)) return { status: Status.DAMAGED, data: null };
+        if (packed[0] > FORMAT_VERSION) return { status: Status.NEWER, data: null };
+        const data = packed[0] === FORMAT_VERSION && packed.length === FILE_LENGTH ? unpack(packed.slice(0, PACKED_LENGTH)) : null;
+        if (data === null) return { status: Status.DAMAGED, data: null };
+        return { status: Status.OK, data: { ...data, logoMode: packed[PACKED_LENGTH], logo: packed[PACKED_LENGTH + 1] } };
+    }
+
     function fingerprint(text) {
         const compact = text.replace(/\s+/g, '');
         return `${compact.slice(compact.lastIndexOf('.') + 1)}:${compact.length}`;
@@ -108,11 +158,14 @@
         if (compact.length > MAX_CODE_LENGTH || parts.length !== PART_COUNT) return { status: Status.DAMAGED, data: null };
         const packed = parse(parts);
         if (!Array.isArray(packed)) return { status: Status.DAMAGED, data: null };
-        if (packed[0] > FORMAT_VERSION) return { status: Status.NEWER, data: null };
-        const data = packed[0] === FORMAT_VERSION ? unpack(packed) : null;
-        return data === null ? { status: Status.DAMAGED, data: null } : { status: Status.OK, data };
+        if (packed[0] > FORMAT_VERSION) return { status: Status.NEWER, data: null, key: null };
+        const hasKey = packed.length === PACKED_LENGTH + 1;
+        if (hasKey && !KEY_PATTERN.test(packed[PACKED_LENGTH])) return { status: Status.DAMAGED, data: null, key: null };
+        const key = hasKey ? packed[PACKED_LENGTH] : null;
+        const data = packed[0] === FORMAT_VERSION && (hasKey || packed.length === PACKED_LENGTH) ? unpack(packed.slice(0, PACKED_LENGTH)) : null;
+        return data === null ? { status: Status.DAMAGED, data: null, key: null } : { status: Status.OK, data, key };
     }
 
-    ServiceProgram.syncCodec = Object.freeze({ Status, encode, decode, fingerprint });
+    ServiceProgram.syncCodec = Object.freeze({ Status, canEncrypt, generateKey, encode, decode, encryptFile, decryptFile, fingerprint, fileFingerprint });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

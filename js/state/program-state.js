@@ -308,10 +308,27 @@
         };
     }
 
+    function exportFullData() {
+        return {
+            ...exportData(),
+            borderMode: logoBorderMode,
+            logoMode,
+            logo: customLogo ? customLogo.dataUrl : null
+        };
+    }
+
     function sanitizeImport(candidate) {
         if (!isPlainObject(candidate) || !isPlainObject(candidate.values)) return null;
-        const validBorderMode = candidate.borderMode === BORDER_MODES.THEME || candidate.borderMode === BORDER_MODES.CUSTOM;
-        const valid = isValidWeekday(candidate.weekday) &&
+        const carriesLogoFields = Object.hasOwn(candidate, 'logo');
+        const hasLogo = carriesLogoFields && candidate.logo !== null;
+        const validLogo = !carriesLogoFields || candidate.logo === null || logoStore.isValidDataUrl(candidate.logo);
+        const validLogoMode = !carriesLogoFields || candidate.logoMode === LOGO_MODES.THEME || (candidate.logoMode === LOGO_MODES.CUSTOM && hasLogo);
+        const validBorderMode = candidate.borderMode === BORDER_MODES.THEME ||
+            candidate.borderMode === BORDER_MODES.CUSTOM ||
+            (candidate.borderMode === BORDER_MODES.DOMINANT && hasLogo);
+        const valid = validLogo &&
+            validLogoMode &&
+            isValidWeekday(candidate.weekday) &&
             isValidTheme(candidate.theme) &&
             isValidOrder(candidate.order) &&
             typeof candidate.title === 'string' &&
@@ -332,8 +349,18 @@
             logoCustomPx: clampLogoPx(candidate.logoCustomPx),
             borderMode: candidate.borderMode,
             borderColor: candidate.borderColor.toLowerCase(),
-            values: Object.fromEntries(FIELDS.map(field => [field.id, sanitizeValue(candidate.values[field.id])]))
+            values: Object.fromEntries(FIELDS.map(field => [field.id, sanitizeValue(candidate.values[field.id])])),
+            ...(carriesLogoFields ? { logoMode: candidate.logoMode, logo: candidate.logo } : {})
         };
+    }
+
+    function importLogo(clean) {
+        dominantColor = null;
+        if (clean.logo !== null) {
+            logoStore.write(clean.logo);
+            customLogo = { dataUrl: clean.logo, id: logoStore.buildId(clean.logo) };
+        }
+        logoMode = clean.logoMode;
     }
 
     function importData(candidate) {
@@ -351,6 +378,7 @@
         FIELDS.forEach(field => {
             values[field.id] = clean.values[field.id];
         });
+        if (Object.hasOwn(clean, 'logo')) importLogo(clean);
         persist();
         return true;
     }
@@ -363,6 +391,6 @@
         persist();
     }
 
-    ServiceProgram.programState = Object.freeze({ init, exportData, sanitizeImport, importData, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, getLogoSize, setLogoSize, setCustomLogo, getLogoBorder, setLogoBorder, detectDominantColor, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
+    ServiceProgram.programState = Object.freeze({ init, exportData, exportFullData, sanitizeImport, importData, snapshot, isDefault, setValue, setDate, getTitle, setTitle, getLogo, getLogoSize, setLogoSize, setCustomLogo, getLogoBorder, setLogoBorder, detectDominantColor, useCustomLogo, useThemeLogo, discardCustomLogo, LOGO_MODES, getWeekday, setWeekday, setTheme, moveField, refreshDate, reset });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

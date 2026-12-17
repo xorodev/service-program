@@ -301,6 +301,11 @@
         toast.show(`¡El logotipo se restableció al del tema ${themeName}!`);
     }
 
+    function syncSuccessMessage(data) {
+        if (!Object.hasOwn(data, 'logo')) return '¡Los datos se sincronizaron correctamente! El logotipo no viaja en el código QR. Para transferirlo, use «Archivo con logotipo».';
+        return data.logo ? '¡Los datos y el logotipo se sincronizaron correctamente!' : '¡Los datos se sincronizaron correctamente!';
+    }
+
     function handleSyncApply(data) {
         if (!programState.importData(data)) {
             toast.show('No fue posible aplicar los datos. Inténtelo nuevamente...');
@@ -313,7 +318,8 @@
         titleEditor.sync(programState.getTitle());
         logoEditor.sync();
         updateResetButton();
-        toast.show('¡Los datos se sincronizaron correctamente! Las imágenes no se transfieren. Suba su logotipo de nuevo si lo necesita.');
+        refreshDominantColor();
+        toast.show(syncSuccessMessage(data));
         return true;
     }
 
@@ -389,6 +395,7 @@
     installPrompt?.init();
     syncDialog?.init({
         getData: programState.exportData,
+        getFullData: programState.exportFullData,
         sanitize: programState.sanitizeImport,
         onApply: handleSyncApply
     });
