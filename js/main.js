@@ -40,7 +40,7 @@
     const resetButton = document.getElementById('btn-reset');
     const CREDITS_LABEL = 'Created by:';
     const CREDITS_AUTHOR = 'Wilfredo Rodríguez Barahona';
-    const APP_VERSION = 'v1.0.0';
+    const APP_VERSION = 'v1.0.0-stable';
     let exporting = false;
 
     function createInfoLine(label, value) {
