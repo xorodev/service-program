@@ -12,6 +12,17 @@
     const FOOTER_LINE_RATIO = 1.6;
     const FOOTER_BOTTOM_RATIO = 0.7;
     const FOOTER_MAX_WIDTH_RATIO = 0.92;
+    const IMAGE_METADATA = Object.freeze({
+        Title: 'Programa del Servicio | Código QR de sincronización',
+        Author: '@xorodev',
+        Alias: 'Wilfredo',
+        Description: SYNC.SHARE_TEXT,
+        Keywords: 'QR, código QR, sincronización, Programa del Servicio, xorodev, CipherCoreDev',
+        Copyright: '© 2026 @xorodev (CipherCoreDev)',
+        Source: 'https://xorodev.github.io/service-program/',
+        Reference: 'https://github.com/xorodev/service-program',
+        Software: 'Programa del Servicio'
+    });
 
     function isAvailable() {
         return typeof qrcode === 'function';
@@ -106,8 +117,9 @@
         return output;
     }
 
-    function toBlob(canvas) {
-        return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    async function toBlob(canvas) {
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        return ServiceProgram.pngMetadata.embed(blob, { ...IMAGE_METADATA, 'Creation Time': new Date().toISOString() });
     }
 
     ServiceProgram.qrCode = Object.freeze({ isAvailable, render, withFooter, toBlob });
