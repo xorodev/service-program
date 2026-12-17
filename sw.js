@@ -58,22 +58,46 @@ async function fontResponse(request) {
     return response;
 }
 
-async function appResponse(request) {
+const NETWORK_TIMEOUT_MS = 4000;
+const SLOW_NETWORK_COOLDOWN_MS = 20000;
+
+let slowUntil = 0;
+
+async function fetchWithTimeout(request, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-        const response = await fetch(request);
-        if (response.ok) {
-            const cache = await caches.open(SHELL_CACHE);
-            cache.put(request, response.clone());
+        return await fetch(request, { signal: controller.signal });
+    } catch (error) {
+        if (controller.signal.aborted) slowUntil = Date.now() + SLOW_NETWORK_COOLDOWN_MS;
+        throw error;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function findCached(request) {
+    const exact = await caches.match(request);
+    if (exact) return exact;
+    if (request.mode === 'navigate') return caches.match('./');
+    return undefined;
+}
+
+async function appResponse(request) {
+    const cached = await findCached(request);
+    if (cached && Date.now() < slowUntil) return cached;
+    try {
+        const response = cached ? await fetchWithTimeout(request, NETWORK_TIMEOUT_MS) : await fetch(request);
+        if (response.ok && response.status === 200 && request.mode !== 'navigate') {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+        } else if (response.ok && response.status === 200) {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE).then(cache => cache.put('./', copy)).catch(() => {});
         }
         return response;
     } catch (error) {
-        const cached = await caches.match(request, { ignoreSearch: false });
-        if (cached) return cached;
-        if (request.mode === 'navigate') {
-            const shell = await caches.match('./');
-            if (shell) return shell;
-        }
-        return Response.error();
+        return cached || Response.error();
     }
 }
 
