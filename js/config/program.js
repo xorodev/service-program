@@ -139,6 +139,7 @@
             FORMAT_VERSION: 1,
             MAX_CODE_LENGTH: 2600,
             MAX_MODULES: 129,
+            REMEMBERED_CODES: 20,
             QUIET_MODULES: 4,
             DISPLAY_PX: 560,
             DOWNLOAD_PX: 1080,

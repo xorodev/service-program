@@ -96,6 +96,11 @@
         }
     }
 
+    function fingerprint(text) {
+        const compact = text.replace(/\s+/g, '');
+        return `${compact.slice(compact.lastIndexOf('.') + 1)}:${compact.length}`;
+    }
+
     function decode(text) {
         const compact = typeof text === 'string' ? text.replace(/\s+/g, '') : '';
         if (!compact.startsWith(`${PREFIX}.`)) return { status: Status.FOREIGN, data: null };
@@ -108,6 +113,6 @@
         return data === null ? { status: Status.DAMAGED, data: null } : { status: Status.OK, data };
     }
 
-    ServiceProgram.syncCodec = Object.freeze({ Status, encode, decode });
+    ServiceProgram.syncCodec = Object.freeze({ Status, encode, decode, fingerprint });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

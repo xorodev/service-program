@@ -5,11 +5,12 @@
     const { isOmitted, isValidValue } = ServiceProgram.textUtils;
     const { formatLongDate } = ServiceProgram.dateUtils;
     const { THEMES } = ServiceProgram.themeConfig;
-    const { syncCodec, qrCode, qrScanner, clipboard } = ServiceProgram;
+    const { syncCodec, qrCode, qrScanner, clipboard, uiPrefs } = ServiceProgram;
     const { Status } = syncCodec;
     const { CameraFailure, ImageStatus } = qrScanner;
 
     const TABS = Object.freeze({ SEND: 'send', RECEIVE: 'receive' });
+    const SENT_CODES_KEY = 'sentCodes';
     const MEGABYTE = 1024 * 1024;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const SCAN_LABELS = Object.freeze({ idle: 'Escanear con la cámara', active: '¡Detener la cámara!' });
@@ -29,6 +30,8 @@
         [ImageStatus.INVALID]: ['Archivo no válido', `Elija una imagen (formatos aceptados: PNG, JPG o una captura de pantalla) de menos de ${SYNC.MAX_IMAGE_BYTES / MEGABYTE}MB.`],
         [ImageStatus.EMPTY]: ['No se encontró ningún código QR', 'Asegúrese de que el código QR se vea completo, nítido y sin reflejos.']
     });
+
+    const OWN_CODE_MESSAGE = ['El código QR se creó en este dispositivo', 'No es necesario sincronizar los mismos datos en el mismo dispositivo. Escanee o pegue el código QR en otro dispositivo, no en este.'];
 
     const icon = paths => `<svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
     const ICONS = Object.freeze({
@@ -161,6 +164,17 @@
         }));
     }
 
+    function savedSentCodes() {
+        const saved = uiPrefs.read()[SENT_CODES_KEY];
+        return Array.isArray(saved) ? saved.filter(item => typeof item === 'string') : [];
+    }
+
+    function rememberSentCode(text) {
+        const key = syncCodec.fingerprint(text);
+        const known = savedSentCodes().filter(item => item !== key);
+        uiPrefs.set(SENT_CODES_KEY, [...known, key].slice(-SYNC.REMEMBERED_CODES));
+    }
+
     function renderCode() {
         const data = options.getData();
         currentText = syncCodec.encode(data);
@@ -174,6 +188,7 @@
             showStatus('error', 'No fue posible crear el código QR', 'Hay demasiada información para un solo código QR. Reduzca los textos e inténtelo de nuevo.');
             return;
         }
+        rememberSentCode(currentText);
         canvas.className = 'sync-qr';
         canvas.setAttribute('role', 'img');
         canvas.setAttribute('aria-label', 'Código QR para sincronizar el programa');
@@ -281,6 +296,10 @@
         const clean = decoded.status === Status.OK ? options.sanitize(decoded.data) : null;
         if (clean === null) {
             showMessage('error', CODE_MESSAGES[decoded.status === Status.OK ? Status.DAMAGED : decoded.status]);
+            return false;
+        }
+        if (savedSentCodes().includes(syncCodec.fingerprint(text))) {
+            showMessage('error', OWN_CODE_MESSAGE);
             return false;
         }
         showPending(clean);
