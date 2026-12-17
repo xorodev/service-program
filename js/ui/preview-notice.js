@@ -24,7 +24,7 @@
         summary.className = 'info-note-summary';
         const label = document.createElement('span');
         label.className = 'info-note-label';
-        label.textContent = 'Más información';
+        label.textContent = 'Más información sobre la vista previa';
         summary.append(
             createIcon('icon w-3.5 h-3.5', '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 8h.01"></path>'),
             label,
