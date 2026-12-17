@@ -2311,4 +2311,133 @@ html.cropper-open {
         }
     }
 }
+
+.install-thanks {
+    width: min(400px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 28px 22px 22px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 22px;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(212, 175, 55, 0.12), transparent 60%), #1e293b;
+    color: #e2e8f0;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.install-thanks::backdrop {
+    background-color: rgba(2, 6, 23, 0.78);
+}
+
+.install-thanks-emblem {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    border: 2px solid rgba(212, 175, 55, 0.6);
+    border-radius: 50%;
+    background-color: rgba(212, 175, 55, 0.1);
+    color: #d4af37;
+}
+
+.install-thanks-cross {
+    width: 28px;
+    height: 28px;
+}
+
+.install-thanks-title {
+    margin: 0 0 8px;
+    color: #f0d784;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.install-thanks-text {
+    margin: 0 0 16px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.install-thanks-list {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+.install-thanks-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background-color: rgba(15, 23, 42, 0.5);
+}
+
+.install-thanks-badge {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: rgba(212, 175, 55, 0.15);
+    color: #d4af37;
+}
+
+.install-thanks-item {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.install-thanks-btn {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background-color: #d4af37;
+    color: #020617;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background-color 150ms ease;
+}
+
+.install-thanks-btn:hover {
+    background-color: #f0d784;
+}
+
+.install-thanks-btn:focus-visible {
+    outline: 2px solid #f0d784;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .install-thanks[open] {
+        animation: report-in 320ms var(--ease-out);
+    }
+
+    .install-thanks[open]::backdrop {
+        animation: report-fade 320ms ease-out;
+    }
+
+    .install-thanks[open] .install-thanks-emblem {
+        animation: check-pop 520ms var(--ease-out) 120ms backwards;
+    }
+
+    .install-thanks[open] .install-thanks-list li {
+        animation: rise-in 420ms var(--ease-out) backwards;
+    }
+
+    .install-thanks[open] .install-thanks-list li:nth-child(1) { animation-delay: 220ms; }
+    .install-thanks[open] .install-thanks-list li:nth-child(2) { animation-delay: 290ms; }
+    .install-thanks[open] .install-thanks-list li:nth-child(3) { animation-delay: 360ms; }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */
