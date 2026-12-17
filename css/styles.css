@@ -498,64 +498,13 @@ button:not(:disabled):active {
 }
 
 .preview-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
     width: 100%;
     max-width: 448px;
-    margin-bottom: 12px;
-    padding: 10px 12px;
-    box-sizing: border-box;
-    border: 1px solid #334155;
-    border-left: 3px solid #d4af37;
-    border-radius: 12px;
-    background-color: rgba(30, 41, 59, 0.9);
-    color: #cbd5e1;
+    margin: 0 auto 12px;
 }
 
 .preview-notice[hidden] {
     display: none;
-}
-
-.preview-notice-icon {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    margin-top: 1px;
-    color: #d4af37;
-}
-
-.preview-notice-text {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    font-size: 11px;
-    line-height: 1.45;
-}
-
-.preview-notice-text strong {
-    color: #f1f5f9;
-}
-
-.preview-notice-close {
-    flex-shrink: 0;
-    align-self: center;
-    padding: 6px 10px;
-    border-radius: 8px;
-    background-color: #334155;
-    color: #f1f5f9;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
-}
-
-.preview-notice-close:hover {
-    background-color: #475569;
-}
-
-.preview-notice-close:focus-visible {
-    outline: 2px solid #d4af37;
-    outline-offset: 2px;
 }
 
 .theme-reset-row {
@@ -661,18 +610,6 @@ button:not(:disabled):active {
 
 #app {
     margin-bottom: 32px;
-}
-
-.preview-notice.is-leaving {
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    border-width: 0;
-    opacity: 0;
-    transform: translateY(-8px);
-    overflow: hidden;
-    pointer-events: none;
-    transition: height 0.3s ease, margin-bottom 0.3s ease, padding 0.3s ease, border-width 0.3s ease, opacity 0.2s ease, transform 0.3s ease;
 }
 
 :root {
@@ -781,10 +718,6 @@ button:not(:disabled):active {
 
 #app.is-booting .editor-field:nth-child(15) {
     --stagger-index: 14;
-}
-
-.preview-notice:not([hidden]):not(.is-leaving) {
-    animation: notice-in 280ms var(--ease-out);
 }
 
 .mode-details::details-content {
