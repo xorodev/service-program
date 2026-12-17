@@ -2611,6 +2611,7 @@ html.sync-open {
     transition: background-color 0.2s ease;
 }
 
+.report-send[hidden],
 .sync-open-btn[hidden] {
     display: none;
 }
