@@ -11,7 +11,7 @@
 
     const TABS = Object.freeze({ SEND: 'send', RECEIVE: 'receive' });
     const SENT_CODES_KEY = 'sentCodes';
-    const DATA_FILE_TYPE = 'text/plain';
+    const DATA_FILE_TYPE = 'application/octet-stream';
     const BORDER_LABELS = Object.freeze({
         [LOGO_BORDER.MODES.THEME]: 'Del tema',
         [LOGO_BORDER.MODES.DOMINANT]: 'Color más usado del logotipo',
