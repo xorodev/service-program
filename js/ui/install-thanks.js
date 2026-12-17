@@ -1,7 +1,8 @@
 (() => {
     'use strict';
 
-    const PREF_KEY = 'installThanksShown';
+    const SHOWN_KEY = 'installThanksShown';
+    const PENDING_KEY = 'installThanksPending';
     const SHOW_DELAY_MS = 700;
     const STANDALONE_QUERIES = ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'];
     const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -84,13 +85,18 @@
         button.focus({ preventScroll: true });
     }
 
+    function shouldShow() {
+        const prefs = ServiceProgram.uiPrefs.read();
+        return prefs[PENDING_KEY] === true || prefs[SHOWN_KEY] !== true;
+    }
+
     function init() {
-        if (!isInstalledApp() || typeof HTMLDialogElement !== 'function') return;
-        if (ServiceProgram.uiPrefs.read()[PREF_KEY] === true) return;
+        window.addEventListener('appinstalled', () => ServiceProgram.uiPrefs.set(PENDING_KEY, true));
+        if (!isInstalledApp() || typeof HTMLDialogElement !== 'function' || !shouldShow()) return;
         ServiceProgram.loader.onReveal(() => {
             window.setTimeout(() => {
-                if (ServiceProgram.uiPrefs.read()[PREF_KEY] === true) return;
-                ServiceProgram.uiPrefs.set(PREF_KEY, true);
+                if (!shouldShow()) return;
+                ServiceProgram.uiPrefs.merge({ [SHOWN_KEY]: true, [PENDING_KEY]: false });
                 show();
             }, SHOW_DELAY_MS);
         });

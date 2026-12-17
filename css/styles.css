@@ -2440,4 +2440,36 @@ html.cropper-open {
     .install-thanks[open] .install-thanks-list li:nth-child(2) { animation-delay: 290ms; }
     .install-thanks[open] .install-thanks-list li:nth-child(3) { animation-delay: 360ms; }
 }
+
+@media (max-height: 520px) {
+    .install-thanks {
+        width: min(560px, calc(100vw - 32px));
+        padding: 18px 20px 16px;
+    }
+
+    .install-thanks-emblem {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 10px;
+    }
+
+    .install-thanks-title {
+        font-size: 16px;
+    }
+
+    .install-thanks-text {
+        margin-bottom: 12px;
+    }
+
+    .install-thanks-list {
+        grid-template-columns: repeat(3, 1fr);
+        margin-bottom: 14px;
+    }
+
+    .install-thanks-list li {
+        flex-direction: column;
+        gap: 6px;
+        text-align: center;
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */
