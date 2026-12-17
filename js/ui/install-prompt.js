@@ -91,7 +91,7 @@
         const title = document.createElement('strong');
         title.id = 'install-banner-title';
         title.className = 'install-banner-title';
-        title.textContent = '¡Instálela en su dispositivo!';
+        title.textContent = '¡Instale la aplicación en su dispositivo!';
         const text = document.createElement('p');
         text.className = 'install-banner-text';
         text.textContent = manual ? IOS_MESSAGE : MESSAGE;
