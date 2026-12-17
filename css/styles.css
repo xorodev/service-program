@@ -507,6 +507,20 @@ button:not(:disabled):active {
     display: none;
 }
 
+.preview-notice .info-note-body {
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #334155;
+    border-left: 3px solid #d4af37;
+    border-radius: 12px;
+    background-color: rgba(30, 41, 59, 0.9);
+    color: #cbd5e1;
+}
+
+.preview-notice .info-note-body b {
+    color: #f1f5f9;
+}
+
 .theme-reset-row {
     display: flex;
     justify-content: center;
