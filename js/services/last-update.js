@@ -36,7 +36,7 @@
         const hours = date.getHours();
         const hour12 = hours % 12 || 12;
         const period = hours < 12 ? 'AM' : 'PM';
-        return `${day}, ${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} | ${pad(hour12)}:${pad(date.getMinutes())} ${period}`;
+        return `${day}, ${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} | ${pad(hour12)}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${period}`;
     }
 
     async function fetchLatest() {
