@@ -46,6 +46,7 @@
     const PENDING_MESSAGE = 'Revise los datos y toque «Aplicar en este dispositivo» para terminar.';
     const PENDING_LOGO_HINT = ' Para incluir el logotipo, suba antes el archivo.';
     const OWN_CODE_MESSAGE = ['El código QR se creó en este dispositivo', 'No es necesario sincronizar los mismos datos en el mismo dispositivo. Escanee o pegue el código QR en otro dispositivo, no en este.'];
+    const OWN_FILE_MESSAGE = ['El archivo se creó en este dispositivo', 'No es necesario sincronizar el mismo logotipo y los mismos datos en el mismo dispositivo. Suba el archivo en otro dispositivo, no en este.'];
 
     const icon = paths => `<svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
     const ICONS = Object.freeze({
@@ -373,7 +374,7 @@
         }
         const text = await file.text();
         if (wasSentHere(syncCodec.fileFingerprint(text))) {
-            showMessage('error', OWN_CODE_MESSAGE);
+            showMessage('error', OWN_FILE_MESSAGE);
             return;
         }
         const decoded = await syncCodec.decryptFile(text, scannedKey);
