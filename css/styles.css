@@ -2472,4 +2472,115 @@ html.cropper-open {
         text-align: center;
     }
 }
+
+.install-banner {
+    position: fixed;
+    left: 50%;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 44;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px 12px;
+    width: min(440px, calc(100vw - 24px));
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 16px;
+    background-color: rgba(30, 41, 59, 0.96);
+    color: #e2e8f0;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition: opacity 300ms ease, transform 400ms var(--ease-out);
+    pointer-events: none;
+}
+
+.install-banner.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto;
+}
+
+.install-banner-badge {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(212, 175, 55, 0.15);
+    color: #d4af37;
+}
+
+.install-banner-title {
+    display: block;
+    color: #f0d784;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.install-banner-text {
+    margin: 2px 0 0;
+    color: #cbd5e1;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.install-banner-actions {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 8px;
+}
+
+.install-banner-actions button {
+    flex: 1;
+    min-height: 38px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color 150ms ease;
+}
+
+.install-banner-primary {
+    background-color: #d4af37;
+    color: #020617;
+}
+
+.install-banner-primary:hover {
+    background-color: #f0d784;
+}
+
+.install-banner-secondary {
+    background-color: #334155;
+    color: #f1f5f9;
+}
+
+.install-banner-secondary:hover {
+    background-color: #475569;
+}
+
+.install-banner-actions button:focus-visible {
+    outline: 2px solid #f0d784;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .install-banner {
+        transition: none;
+    }
+}
+
+@media (max-height: 520px) {
+    .install-banner {
+        bottom: 12px;
+        left: auto;
+        right: 12px;
+        transform: translateY(16px);
+        width: min(380px, calc(100vw - 100px));
+    }
+
+    .install-banner.is-visible {
+        transform: none;
+    }
+}
 /* Created by: @xorodev (CipherCoreDev). 2026 */

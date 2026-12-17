@@ -15,6 +15,7 @@
         panelCollapse,
         previewNotice,
         installThanks,
+        installPrompt,
         backToTop,
         report,
         connectionNotice,
@@ -368,6 +369,7 @@
     viewSwitcher.init();
     previewNotice?.init();
     installThanks?.init();
+    installPrompt?.init();
     backToTop?.init();
     report?.init({ getSnapshot: programState.snapshot, getWeekday: programState.getWeekday });
     connectionNotice?.init();
