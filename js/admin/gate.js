@@ -1,6 +1,7 @@
 (() => {
     'use strict';
 
+    const HASH_MARKER = '#!';
     const HASH_PATTERN = /^#!([A-Za-z0-9_-]{43})$/;
     const PAYLOAD_URL = 'assets/app.dat';
     const IV_BYTES = 12;
@@ -33,13 +34,17 @@
     }
 
     function check() {
+        if (!window.location.hash.startsWith(HASH_MARKER) || opening) return;
         const match = HASH_PATTERN.exec(window.location.hash);
-        if (!match || opening) return;
-        opening = true;
         window.history.replaceState(null, '', baseAddress());
+        if (!match) {
+            backToStart();
+            return;
+        }
+        opening = true;
         unlock(match[1])
             .catch(() => {
-                ServiceProgram.diagnostics?.log('state', 'Acceso restringido rechazado');
+                ServiceProgram.diagnostics?.log('state', '¡Acceso restringido rechazado!');
                 backToStart();
             })
             .finally(() => {
