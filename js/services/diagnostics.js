@@ -115,12 +115,12 @@
     function recordNavigationTiming() {
         const [entry] = performance.getEntriesByType('navigation');
         if (!entry) return;
-        log('perf', `dom ${Math.round(entry.domContentLoadedEventEnd)} ms, load ${Math.round(entry.loadEventEnd)} ms`);
+        log('perf', `DOM ${Math.round(entry.domContentLoadedEventEnd)}ms, carga ${Math.round(entry.loadEventEnd)}ms`);
     }
 
     function recordSession() {
         const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        log('session', `inicio · ${standalone ? 'app instalada' : 'navegador'} · ${window.navigator.onLine ? 'en línea' : 'sin conexión'}`);
+        log('session', `Inicio · ${standalone ? 'App instalada' : 'Navegador'} · ${window.navigator.onLine ? 'En línea' : 'Sin conexión'}`);
     }
 
     window.addEventListener('error', event => {
@@ -144,13 +144,13 @@
     document.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
         const target = describeTarget(event.target);
-        if (target) log('action', `clic ${target}`);
+        if (target) log('action', `Clic ${target}`);
     }, true);
 
     document.addEventListener('change', event => {
         if (!(event.target instanceof Element)) return;
         const target = describeTarget(event.target);
-        if (target) log('action', `cambio ${target}`);
+        if (target) log('action', `Cambio ${target}`);
     }, true);
 
     window.addEventListener('online', () => log('state', 'Conexión recuperada'));
