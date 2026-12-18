@@ -23,6 +23,7 @@
 .sp-gate input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#060a13;color:#f1f5f9;font:inherit;letter-spacing:.08em}
 .sp-gate input:focus-visible,.sp-gate button:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
 .sp-gate .sp-gate-status{min-height:20px;margin:8px 0 0;color:#f87171;font-size:12px;font-weight:600}
+.sp-gate .sp-gate-status[data-tone=ok]{color:#4ade80}
 .sp-gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .sp-gate button{min-height:42px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:#0f172a;color:#f1f5f9;font:inherit;cursor:pointer}
 .sp-gate button[data-primary]{background:#d4af37;border-color:#d4af37;color:#0f172a;font-weight:700}
@@ -114,6 +115,7 @@
             input.disabled = busy;
             accept.disabled = busy;
             status.textContent = message || '';
+            status.dataset.tone = busy ? 'ok' : 'bad';
         }
 
         function answer(value) {
