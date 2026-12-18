@@ -9,6 +9,7 @@
     const WATCHDOG_MS = 30000;
     const WATCHDOG_RECHECK_MS = 2000;
     const RESTORED_VISIBLE_MS = 5000;
+    const OFFLINE_VISIBLE_MS = 10000;
     const LEAVE_MS = 320;
 
     const STATES = Object.freeze({
@@ -114,7 +115,7 @@
         state = 'offline';
         verifying = false;
         window.clearTimeout(watchdogTimer);
-        show('offline');
+        show('offline', OFFLINE_VISIBLE_MS);
         scheduleRecovery(RECOVERY_RETRY_MS);
     }
 
@@ -135,7 +136,7 @@
         verifying = false;
         if (state !== 'offline') return;
         if (!stable) {
-            show('offline');
+            show('offline', OFFLINE_VISIBLE_MS);
             scheduleRecovery(RECOVERY_RETRY_MS);
             return;
         }
