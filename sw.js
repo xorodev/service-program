@@ -1,6 +1,6 @@
 'use strict';
 
-const SHELL_CACHE = 'service-program-shell-v5';
+const SHELL_CACHE = 'service-program-shell-v6';
 const FONT_CACHE = 'service-program-fonts-v1';
 const KNOWN_CACHES = [SHELL_CACHE, FONT_CACHE];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
