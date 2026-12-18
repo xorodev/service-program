@@ -9,6 +9,7 @@
     const { Status } = syncCodec;
     const { CameraFailure, ImageStatus } = qrScanner;
 
+    const UPDATE_WAIT_MS = 3000;
     const TABS = Object.freeze({ SEND: 'send', RECEIVE: 'receive' });
     const SENT_CODES_KEY = 'sentCodes';
     const DATA_FILE_TYPE = 'application/octet-stream';
@@ -245,9 +246,39 @@
         }));
     }
 
+    function readTheme() {
+        const card = document.getElementById('program-card');
+        const title = document.getElementById('theme-title');
+        const wrap = document.getElementById('theme-icon-wrap');
+        const image = document.getElementById('theme-logo');
+        const label = card?.querySelector('.theme-label');
+        const value = card?.querySelector('.theme-val');
+        if (!card || !title || !wrap || !label || !value) return null;
+        const cardStyle = getComputedStyle(card);
+        const titleStyle = getComputedStyle(title);
+        const wrapStyle = getComputedStyle(wrap);
+        const custom = wrap.dataset.logo === 'custom' && image.complete && image.naturalWidth > 0;
+        return {
+            background: cardStyle.backgroundColor,
+            border: cardStyle.borderTopColor,
+            title: title.textContent.toUpperCase(),
+            titleColor: titleStyle.color,
+            titleFamily: titleStyle.fontFamily,
+            labelColor: getComputedStyle(label).color,
+            valueColor: getComputedStyle(value).color,
+            logo: {
+                image: custom ? image : null,
+                background: wrapStyle.backgroundColor,
+                border: wrapStyle.borderTopColor,
+                color: wrapStyle.color
+            }
+        };
+    }
+
     async function createImageBlob() {
+        await Promise.race([ServiceProgram.lastUpdate?.settled() ?? null, new Promise(resolve => setTimeout(resolve, UPDATE_WAIT_MS))]);
         const canvas = qrCode.render(currentText, SYNC.DOWNLOAD_PX);
-        return canvas === null ? null : qrCode.toBlob(await qrCode.withFooter(canvas, readFooterLines()));
+        return canvas === null ? null : qrCode.toBlob(await qrCode.withTheme(canvas, readFooterLines(), readTheme()));
     }
 
     function reportSaved(prefix) {

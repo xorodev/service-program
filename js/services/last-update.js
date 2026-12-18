@@ -35,7 +35,7 @@
         const day = weekday.charAt(0).toUpperCase() + weekday.slice(1);
         const hours = date.getHours();
         const hour12 = hours % 12 || 12;
-        const period = hours < 12 ? 'AM' : 'PM';
+        const period = hours < 12 ? 'a.m.' : 'p.m.';
         return `${day}, ${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} | ${pad(hour12)}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${period}`;
     }
 
@@ -54,7 +54,9 @@
         }
     }
 
-    async function load(onUpdate) {
+    let pending = Promise.resolve();
+
+    async function run(onUpdate) {
         const cached = readCache();
         if (cached) onUpdate(format(cached.date));
         if (cached && Date.now() - cached.checkedAt < REFRESH_MS) return;
@@ -64,6 +66,15 @@
         onUpdate(format(latest));
     }
 
-    ServiceProgram.lastUpdate = Object.freeze({ load });
+    function load(onUpdate) {
+        pending = run(onUpdate);
+        return pending;
+    }
+
+    function settled() {
+        return pending;
+    }
+
+    ServiceProgram.lastUpdate = Object.freeze({ load, settled });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026
