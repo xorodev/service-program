@@ -10,6 +10,7 @@
     const MAX_ATTEMPTS = 5;
     const RETRY_DELAY_MS = 1500;
     const MAX_PASSWORD_LENGTH = 128;
+    const EMPTY_MESSAGE = 'Ingrese la contraseña. ¡No se pueden dejar campos vacíos!';
     const OPENED = 'opened';
     const CANCELLED = 'cancelled';
     const REJECTED = 'rejected';
@@ -124,12 +125,22 @@
             resolve(value);
         }
 
-        accept.addEventListener('click', () => {
-            if (input.value) answer(input.value);
-        });
+        function submit() {
+            if (!input.value) {
+                status.textContent = EMPTY_MESSAGE;
+                input.focus();
+                return;
+            }
+            answer(input.value);
+        }
+
+        accept.addEventListener('click', submit);
         cancel.addEventListener('click', () => answer(null));
+        input.addEventListener('input', () => {
+            if (input.value) status.textContent = '';
+        });
         input.addEventListener('keydown', event => {
-            if (event.key === 'Enter' && input.value) answer(input.value);
+            if (event.key === 'Enter') submit();
             if (event.key === 'Escape') answer(null);
         });
 
