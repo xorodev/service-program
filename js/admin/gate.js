@@ -17,14 +17,14 @@
     const STYLE = `
 .sp-gate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:20px;background:#060a13;color:#e2e8f0;font:14px/1.5 Montserrat,system-ui,sans-serif}
 .sp-gate *{box-sizing:border-box}
-.sp-gate-box{width:100%;max-width:380px;padding:22px 20px;border-radius:16px;background:#0b1220;border:1px solid #1e293b}
-.sp-gate h2{margin:0 0 6px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#e8c766}
+.sp-gate-box{width:100%;max-width:380px;padding:24px 20px;text-align:center;border-radius:16px;background:#0b1220;border:1px solid #1e293b}
+.sp-gate h2{margin:0 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#e8c766}
 .sp-gate p{margin:0 0 14px;color:#94a3b8;font-size:12px}
-.sp-gate input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#060a13;color:#f1f5f9;font:inherit;letter-spacing:.08em}
+.sp-gate input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#060a13;color:#f1f5f9;font:inherit;letter-spacing:.08em;text-align:center}
 .sp-gate input:focus-visible,.sp-gate button:focus-visible{outline:2px solid #d4af37;outline-offset:2px}
-.sp-gate .sp-gate-status{min-height:20px;margin:8px 0 0;color:#f87171;font-size:12px;font-weight:600}
+.sp-gate .sp-gate-status{min-height:18px;margin:8px 0 0;color:#f87171;font-size:12px;font-weight:600}
 .sp-gate .sp-gate-status[data-tone=ok]{color:#4ade80}
-.sp-gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sp-gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .sp-gate button{min-height:42px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:#0f172a;color:#f1f5f9;font:inherit;cursor:pointer}
 .sp-gate button[data-primary]{background:#d4af37;border-color:#d4af37;color:#0f172a;font-weight:700}
 .sp-gate button[disabled],.sp-gate input[disabled]{opacity:.5;cursor:not-allowed}
