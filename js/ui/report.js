@@ -434,10 +434,10 @@
                     <div class="report-send-grid">
                         <button type="button" class="report-send report-send--mail" data-report-send="email">
                             <svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>
-                            <span>Correo</span>
+                            <span>Correo electrónico</span>
                         </button>
                         <button type="button" class="report-send report-send--whatsapp" data-report-send="whatsapp">
-                            <svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.2A8 8 0 1 1 21 12z"></path></svg>
+                            <svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path></svg>
                             <span>WhatsApp</span>
                         </button>
                         <button type="button" class="report-send report-send--sms" data-report-send="sms">
