@@ -36,7 +36,8 @@
 
     window.addEventListener('unhandledrejection', event => {
         const reason = event.reason;
-        push({ message: `Promesa rechazada: ${trim(reason && reason.message ? reason.message : reason)}` });
+        const detail = trim(reason && reason.message ? reason.message : reason);
+        push({ message: `Promesa rechazada: ${detail.charAt(0).toUpperCase()}${detail.slice(1)}` });
     });
 
     function recent() {

@@ -83,7 +83,7 @@
             <header class="report-header">
                 <div>
                     <h2 id="sync-title">Sincronizar dispositivos</h2>
-                    <p>Comparta su programa a otro dispositivo sin registrarse.</p>
+                    <p>Comparta su programa con otro dispositivo sin registrarse.</p>
                 </div>
                 <button type="button" class="report-close" data-sync-close aria-label="Cerrar" title="Cerrar">${ICONS.close}</button>
             </header>
@@ -129,7 +129,7 @@
                         </div>
                     </div>
                 </section>
-                <p class="sync-notice" role="note"><strong>El código QR no incluye el logotipo personalizado ni el color de borde tomado de él.</strong> Para transferirlos utilice «Archivo con logotipo», el archivo va cifrado y solo se abre con el código QR. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p>
+                <p class="sync-notice" role="note"><strong>El código QR no incluye el logotipo personalizado ni el color de borde tomado de él.</strong> Para transferirlos, utilice «Archivo con logotipo»; el archivo va cifrado y solo se abre con el código QR. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p>
                 <div id="sync-status" class="report-status" role="status" aria-live="polite" hidden></div>
             </div>
         </form>`;
@@ -573,12 +573,12 @@
         dialog.querySelector('.sync-tabs').addEventListener('keydown', handleTabKeys);
         const sendActions = { share: shareCode, download: downloadCode, copy: copyCode };
         elements.sendButtons.forEach(button => {
-            button.addEventListener('click', () => runSendAction(sendActions[button.dataset.syncAction]));
+            button.addEventListener('click', () => ServiceProgram.pending.run(button, () => runSendAction(sendActions[button.dataset.syncAction])));
         });
-        elements.sendFile.addEventListener('click', () => runSendAction(shareDataFile));
-        elements.scan.addEventListener('click', toggleScan);
+        elements.sendFile.addEventListener('click', () => ServiceProgram.pending.run(elements.sendFile, () => runSendAction(shareDataFile)));
+        elements.scan.addEventListener('click', () => ServiceProgram.pending.run(elements.scan, toggleScan));
         elements.upload.addEventListener('click', () => elements.file.click());
-        elements.file.addEventListener('change', () => readFile(elements.file.files[0]));
+        elements.file.addEventListener('change', () => ServiceProgram.pending.run(elements.upload, () => readFile(elements.file.files[0])));
         elements.read.addEventListener('click', readPasted);
         elements.apply.addEventListener('click', applyPending);
         elements.discard.addEventListener('click', () => {

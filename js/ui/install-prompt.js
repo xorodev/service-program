@@ -7,7 +7,7 @@
     const SHOW_DELAY_MS = 2500;
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const STANDALONE_QUERIES = ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'];
-    const MESSAGE = 'Úsela de forma más sencilla, rápida y eficiente. La abre desde su pantalla de inicio, se ve a pantalla completa y funciona aunque no tenga internet.';
+    const MESSAGE = 'Úsela de forma más sencilla, rápida y eficiente. Se abre desde su pantalla de inicio, funciona en pantalla completa e incluso sin internet.';
     const IOS_MESSAGE = 'Para usarla más fácil y rápido, toque «Compartir» en Safari y elija «Añadir a pantalla de inicio». La abrirá desde su pantalla y funcionará aun sin internet.';
 
     const INSTALLED_TITLE = '¡La aplicación ya está instalada!';
@@ -126,7 +126,7 @@
 
         const actions = document.createElement('div');
         actions.className = 'install-banner-actions';
-        if (!manual && !installed) actions.append(createButton('install-banner-primary', '¡Instalar!', install));
+        if (!manual && !installed) actions.append(createButton('install-banner-primary', '¡Instalar!', event => ServiceProgram.pending.run(event.currentTarget, install)));
         actions.append(createButton('install-banner-secondary', manual || installed ? '¡Entendido!' : 'Ahora no', installed ? hide : snooze));
 
         element.append(badge, copy, actions);

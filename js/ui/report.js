@@ -173,7 +173,7 @@
             ['Tipografías cargadas', yesNo(fontsLoaded()), true],
             ['Conexión segura (HTTPS)', yesNo(window.isSecureContext), false],
             ['Versión de la página', document.lastModified || 'No disponible', false],
-            ['Dirección', `${window.location.origin === 'null' ? 'archivo local' : window.location.origin}${window.location.pathname}`, false],
+            ['Dirección', `${window.location.origin === 'null' ? 'Archivo local' : window.location.origin}${window.location.pathname}`, false],
             ['Tiempo desde que abrió la página', `${Math.round(performance.now() / 1000)}s`, false]
         ];
     }
@@ -288,7 +288,7 @@
     function validate() {
         if (elements.description.value.trim().length >= MIN_DESCRIPTION) return true;
         elements.description.setAttribute('aria-invalid', 'true');
-        elements.help.textContent = `Falta información: escriba al menos ${MIN_DESCRIPTION} caracteres para poder entender qué pasó.`;
+        elements.help.textContent = `Falta información: Escriba al menos ${MIN_DESCRIPTION} caracteres para poder entender qué pasó.`;
         setTone(elements.help, 'error');
         showStatus('error', 'Falta un paso', 'Cuéntenos qué pasó en el cuadro “¿Qué pasó?” y vuelva a presionar el botón de envío.');
         elements.description.focus();
@@ -449,6 +449,10 @@
                         <svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
                         <span>¡Copiar reporte!</span>
                     </button>
+                    <button type="button" class="report-send report-send--copy report-remote" data-remote-open hidden>
+                        <svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M9 7l6 3-2.4.9L11.7 13.4z"></path></svg>
+                        <span>Asistencia remota</span>
+                    </button>
                     <div id="report-status" class="report-status" role="status" aria-live="polite" hidden></div>
                 </div>
                 <p class="report-contact">
@@ -511,6 +515,9 @@
         });
         dialog.addEventListener('close', () => lockScroll(false));
         dialog.addEventListener('cancel', () => lockScroll(false));
+        const remoteButton = dialog.querySelector('[data-remote-open]');
+        remoteButton.hidden = !ServiceProgram.remoteDialog?.supported();
+        remoteButton.addEventListener('click', () => ServiceProgram.remoteDialog.open());
         dialog.querySelectorAll('[data-report-send]').forEach(button => {
             button.addEventListener('click', () => {
                 const action = button.dataset.reportSend;

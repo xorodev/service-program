@@ -3,7 +3,7 @@
 
     const EXPORT_WIDTH_PX = 448;
     const SVG_NS = 'http://www.w3.org/2000/svg';
-    const MESSAGE = 'Esta vista previa se reduce para que pueda caber en su pantalla, por eso puede verse algo distinta (por ejemplo, con textos en dos líneas o algo diferente). La imagen final siempre se crea en tamaño completo, sin alterar la imagen final.';
+    const MESSAGE = 'Esta vista previa se reduce para que pueda caber en su pantalla, por eso puede verse algo distinta (por ejemplo, con textos en dos líneas). La imagen final siempre se crea en tamaño completo, sin alterar su contenido.';
 
     function createIcon(className, markup) {
         const icon = document.createElementNS(SVG_NS, 'svg');

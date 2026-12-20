@@ -35,7 +35,7 @@
         [ShareResult.SHARED]: '¡La imagen se compartió correctamente!',
         [ShareResult.CANCELLED]: '¡Se canceló el envío de la imagen!',
         [ShareResult.DOWNLOADED]: 'Su dispositivo no permite compartir directamente. ¡La imagen se guardó! Envíela manualmente en WhatsApp.',
-        [ShareResult.RETRY]: '¡La imagen está lista! Presione en: "Compartir", nuevamente para enviarla.'
+        [ShareResult.RETRY]: '¡La imagen está lista! Presione nuevamente «Compartir» para enviarla.'
     });
 
     const BOOT_ANIMATION_MS = 1100;

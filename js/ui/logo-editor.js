@@ -70,7 +70,7 @@
         hint.textContent = useCustom
             ? '¡Logotipo personalizado activo en todos los temas!'
             : viewMode === MODE_CUSTOM && !custom
-                ? `Suba su imagen para usar su propio logotipo. Mientras tanto se utiliza el del tema ${themeName()}.`
+                ? `Suba su imagen para utilizar su propio logotipo. Mientras tanto se utiliza el del tema ${themeName()}.`
                 : custom
                 ? `Utilizando el logotipo del tema ${themeName()}. Su imagen guardada sigue disponible en la opción «Personalizado».`
                 : `Utilizando el logotipo del tema ${themeName()}.`;
@@ -135,7 +135,7 @@
         panel.setAttribute('aria-busy', 'true');
         uploadButton.disabled = true;
         try {
-            const result = await logoCropper.open(file);
+            const result = await ServiceProgram.pending.run(uploadButton, () => logoCropper.open(file));
             if (result.status === 'applied') {
                 viewMode = MODE_CUSTOM;
                 handlers.onApply(result.dataUrl);
@@ -202,7 +202,7 @@
         sizeButtons.forEach(button => {
             const { label, px } = LOGO_SIZES[button.dataset.logoSize];
             button.textContent = label;
-            button.title = px === null ? `${label}: de ${MIN_PX}px a ${MAX_PX}px` : `${label}: ${px}px`;
+            button.title = px === null ? `${label}: De ${MIN_PX}px a ${MAX_PX}px` : `${label}: ${px}px`;
             button.addEventListener('click', () => handlers.onSizeChange(button.dataset.logoSize, handlers.getSize().px));
         });
         sizeRange.min = String(MIN_PX);
