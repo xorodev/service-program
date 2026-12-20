@@ -196,7 +196,7 @@
     async function unlock(token) {
         if (!window.crypto || !window.crypto.subtle) throw new Error('Crypto unavailable');
         const tokenBytes = fromBase64Url(token);
-        const response = await fetch(PAYLOAD_URL);
+        const response = await fetch(PAYLOAD_URL, { cache: 'no-store' });
         if (!response.ok) throw new Error('Payload unavailable');
         const packed = fromBase64Url((await response.text()).trim());
         const plain = await requestPlain(tokenBytes, packed);

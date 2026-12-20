@@ -1,10 +1,11 @@
 'use strict';
 
-const SHELL_CACHE = 'service-program-shell-v10';
+const SHELL_CACHE = 'service-program-shell-v11';
 const FONT_CACHE = 'service-program-fonts-v1';
 const KNOWN_CACHES = [SHELL_CACHE, FONT_CACHE];
+const PANEL_PAYLOAD_PATH = '/assets/app.dat';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const EXTRA_ASSETS = ['assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'js/vendor/jsQR.min.js', 'assets/app.dat'];
+const EXTRA_ASSETS = ['assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'js/vendor/jsQR.min.js'];
 const LOCAL_ASSET_PATTERN = /(?:src|href)="((?!https?:|\/\/|#|data:)[^"]+\.(?:js|css|svg|png|jpg|webmanifest))"/g;
 const FONT_STYLESHEET_PATTERN = /href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"/;
 const FONT_FILE_PATTERN = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g;
@@ -111,7 +112,7 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    if (url.origin !== self.location.origin || url.searchParams.has('connection-check')) return;
+    if (url.origin !== self.location.origin || url.searchParams.has('connection-check') || url.pathname.endsWith(PANEL_PAYLOAD_PATH)) return;
     event.respondWith(appResponse(request));
 });
 // Created by: @xorodev (CipherCoreDev). 2026
