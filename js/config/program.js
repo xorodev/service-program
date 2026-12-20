@@ -6,6 +6,7 @@
     const LEADER = 'Líder';
     const MASTER_OF_CEREMONIES = 'Maestro de Ceremonía';
     const EVERYONE = 'Todos';
+    const TO_BE_DEFINED = 'Pendiente...';
     const OMIT = 'Omitir';
 
     const COMMON_PRESETS = [LEADER, MASTER_OF_CEREMONIES];
@@ -97,7 +98,7 @@
         }
     ];
 
-    const PROGRAM_FIELDS = FIELDS.map(field => Object.freeze({ ...field, presets: Object.freeze([...field.presets, OMIT]) }));
+    const PROGRAM_FIELDS = FIELDS.map(field => Object.freeze({ ...field, presets: Object.freeze([...field.presets, TO_BE_DEFINED, OMIT]) }));
 
     ServiceProgram.programConfig = Object.freeze({
         STORAGE_KEY: 'service-program:v2',
