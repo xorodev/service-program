@@ -10,6 +10,7 @@
     const DECODER_URL = 'js/vendor/jsQR.min.js';
 
     let decoderLoading = null;
+    let nativeDetector;
 
     function isDecoderAvailable() {
         return typeof jsQR === 'function';
@@ -38,6 +39,30 @@
         return decoderLoading;
     }
 
+    async function getNativeDetector() {
+        if (nativeDetector !== undefined) return nativeDetector;
+        nativeDetector = null;
+        if (!('BarcodeDetector' in window)) return nativeDetector;
+        try {
+            const formats = await window.BarcodeDetector.getSupportedFormats();
+            if (formats.includes('qr_code')) nativeDetector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        } catch (error) {
+            nativeDetector = null;
+        }
+        return nativeDetector;
+    }
+
+    async function detectNative(source) {
+        const detector = await getNativeDetector();
+        if (detector === null) return null;
+        try {
+            const codes = await detector.detect(source);
+            return codes.length ? codes[0].rawValue : null;
+        } catch (error) {
+            return null;
+        }
+    }
+
     function classify(error) {
         if (DENIED_ERRORS.includes(error?.name)) return CameraFailure.DENIED;
         if (MISSING_ERRORS.includes(error?.name)) return CameraFailure.NOT_FOUND;
@@ -53,12 +78,27 @@
         return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
     }
 
+    function detectFrame(video, canvas, context) {
+        const { width, height } = fitSize(video.videoWidth, video.videoHeight, SCAN_MAX_PX);
+        canvas.width = width;
+        canvas.height = height;
+        context.drawImage(video, 0, 0, width, height);
+        const found = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'dontInvert' });
+        return found ? found.data : null;
+    }
+
+    function describeZoom(capabilities, settings) {
+        if (!capabilities.zoom) return null;
+        const { min, max, step } = capabilities.zoom;
+        return { min, max, step: step || 0.1, value: settings.zoom ?? min };
+    }
+
     async function startCamera(video, onCode) {
         if (!isCameraSupported() || !(await loadDecoder())) return { ok: false, reason: CameraFailure.UNSUPPORTED };
         let stream = null;
         try {
             stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: 'continuous' }] },
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
                 audio: false
             });
             video.srcObject = stream;
@@ -68,22 +108,28 @@
             video.srcObject = null;
             return { ok: false, reason: classify(error) };
         }
+        const track = stream.getVideoTracks()[0];
+        const capabilities = track.getCapabilities?.() ?? {};
+        const applyConstraint = constraint => track.applyConstraints({ advanced: [constraint] }).catch(() => undefined);
+        if (capabilities.focusMode?.includes('continuous')) applyConstraint({ focusMode: 'continuous' });
         const canvas = document.createElement('canvas');
         const context = canvas.getContext('2d', { willReadFrequently: true });
         let active = true;
+        let busy = false;
         let frame = 0;
         let lastScan = 0;
-        const tick = time => {
+        const tick = async time => {
             if (!active) return;
             frame = requestAnimationFrame(tick);
-            if (time - lastScan < SCAN_INTERVAL_MS || video.readyState < 2 || !video.videoWidth) return;
+            if (busy || time - lastScan < SCAN_INTERVAL_MS || video.readyState < 2 || !video.videoWidth) return;
+            busy = true;
             lastScan = time;
-            const { width, height } = fitSize(video.videoWidth, video.videoHeight, SCAN_MAX_PX);
-            canvas.width = width;
-            canvas.height = height;
-            context.drawImage(video, 0, 0, width, height);
-            const found = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'dontInvert' });
-            if (found) onCode(found.data);
+            try {
+                const text = (await detectNative(video)) ?? detectFrame(video, canvas, context);
+                if (active && text !== null) onCode(text);
+            } finally {
+                busy = false;
+            }
         };
         frame = requestAnimationFrame(tick);
         const stop = () => {
@@ -92,7 +138,14 @@
             stopStream(stream);
             video.srcObject = null;
         };
-        return { ok: true, stop };
+        return {
+            ok: true,
+            stop,
+            zoom: describeZoom(capabilities, track.getSettings()),
+            torch: Boolean(capabilities.torch),
+            setZoom: value => applyConstraint({ zoom: value }),
+            setTorch: enabled => applyConstraint({ torch: enabled })
+        };
     }
 
     function loadImage(file) {
@@ -123,6 +176,8 @@
             canvas.height = height;
             const context = canvas.getContext('2d', { willReadFrequently: true });
             context.drawImage(image, 0, 0, width, height);
+            const nativeText = await detectNative(canvas);
+            if (nativeText !== null) return { status: ImageStatus.OK, text: nativeText };
             const found = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'attemptBoth' });
             return found ? { status: ImageStatus.OK, text: found.data } : { status: ImageStatus.EMPTY, text: null };
         } catch (error) {

@@ -2736,6 +2736,59 @@ html.sync-open {
     object-fit: cover;
 }
 
+.sync-camera-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sync-camera-tools[hidden],
+.sync-zoom[hidden],
+.sync-torch[hidden] {
+    display: none;
+}
+
+.sync-zoom {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.sync-zoom input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #d4af37;
+}
+
+.sync-zoom output {
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.sync-torch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background-color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.sync-torch[aria-pressed="true"] {
+    border-color: #d4af37;
+    background-color: #d4af37;
+    color: #0f172a;
+}
+
 .sync-camera-frame {
     position: absolute;
     inset: 18%;

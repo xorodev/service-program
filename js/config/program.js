@@ -155,6 +155,7 @@
             DATA_SHARE_TEXT: 'Archivo para sincronizar los datos y el logotipo del Programa del Servicio. Ábralo en la página y elija «Recibir».',
             SHARE_TEXT: 'Código para sincronizar los datos para el Programa del Servicio. Ábralo en la página y elija «Recibir».',
             SCAN_INTERVAL_MS: 120,
+            SCAN_HINT_MS: 8000,
             SCAN_MAX_PX: 1280,
             IMAGE_MAX_PX: 1600,
             MAX_IMAGE_BYTES: 15 * 1024 * 1024,

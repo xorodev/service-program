@@ -59,6 +59,7 @@
         copy: icon('<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
         camera: icon('<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13" r="3.5"></circle>'),
         image: icon('<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path>'),
+        torch: icon('<path d="M13 2 4 14h7l-1 8 9-12h-7z"></path>'),
         file: icon('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path>'),
         check: icon('<path d="M5 12.5l4.5 4.5L19 7.5"></path>'),
         paste: icon('<rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 4.5h6M9 11h6M9 15h4"></path>')
@@ -69,6 +70,7 @@
     let options = null;
     let scanner = null;
     let scanToken = 0;
+    let hintTimer = 0;
     let statusTimer = null;
     let currentText = '';
     let sessionKey = null;
@@ -93,7 +95,7 @@
                     <button type="button" role="tab" id="sync-tab-receive" data-sync-tab="receive" aria-controls="sync-panel-receive" aria-selected="false" tabindex="-1">Recibir</button>
                 </div>
                 <section id="sync-panel-send" role="tabpanel" aria-labelledby="sync-tab-send" class="sync-panel">
-                    <p class="sync-lead">En el otro dispositivo abra la página, toque «Sincronizar con otro dispositivo», elija «Recibir» y escanee este código QR.</p>
+                    <p class="sync-lead">En el otro dispositivo abra la página, toque «Sincronizar con otro dispositivo», elija «Recibir» y escanee este código QR. Suba el brillo de esta pantalla al máximo para que se lea mejor.</p>
                     <div id="sync-qr-box" class="sync-qr-box"></div>
                     <p id="sync-qr-meta" class="sync-meta"></p>
                     <div class="sync-actions">
@@ -109,6 +111,15 @@
                         <video id="sync-video" playsinline muted></video>
                         <span class="sync-camera-frame" aria-hidden="true"></span>
                     </div>
+                    <div id="sync-camera-tools" class="sync-camera-tools" hidden>
+                        <label id="sync-zoom-field" class="sync-zoom" hidden>
+                            <span>Zoom</span>
+                            <input type="range" id="sync-zoom" aria-label="Zoom de la cámara">
+                            <output id="sync-zoom-value"></output>
+                        </label>
+                        <button type="button" id="sync-torch" class="sync-torch" aria-pressed="false" hidden>${ICONS.torch}<span>Linterna</span></button>
+                    </div>
+                    <p id="sync-scan-hint" class="sync-lead" hidden>¿No se lee? Suba el brillo de la pantalla del otro dispositivo, acerque o aleje el celular hasta ver el código nítido dentro del marco y use el zoom. También puede subir una captura del código o pegarlo.</p>
                     <div class="sync-actions">
                         <button type="button" id="sync-scan" class="report-send report-send--mail">${ICONS.camera}<span>${SCAN_LABELS.idle}</span></button>
                         <button type="button" id="sync-upload" class="report-send report-send--sms">${ICONS.image}<span>Subir imagen o archivo</span></button>
@@ -432,10 +443,39 @@
 
     function stopScan() {
         scanToken += 1;
+        clearTimeout(hintTimer);
         if (scanner) scanner.stop();
         scanner = null;
         elements.camera.hidden = true;
+        elements.tools.hidden = true;
+        elements.hint.hidden = true;
         updateScanButton();
+    }
+
+    function formatZoom(value) {
+        return `${Number(value).toFixed(1)}×`;
+    }
+
+    function showCameraTools(camera) {
+        elements.zoomField.hidden = camera.zoom === null;
+        elements.torch.hidden = !camera.torch;
+        elements.torch.setAttribute('aria-pressed', 'false');
+        if (camera.zoom !== null) {
+            Object.assign(elements.zoom, { min: camera.zoom.min, max: camera.zoom.max, step: camera.zoom.step, value: camera.zoom.value });
+            elements.zoomValue.textContent = formatZoom(camera.zoom.value);
+        }
+        elements.tools.hidden = camera.zoom === null && !camera.torch;
+    }
+
+    function changeZoom() {
+        elements.zoomValue.textContent = formatZoom(elements.zoom.value);
+        scanner.setZoom(Number(elements.zoom.value));
+    }
+
+    function toggleTorch() {
+        const enabled = elements.torch.getAttribute('aria-pressed') !== 'true';
+        elements.torch.setAttribute('aria-pressed', String(enabled));
+        scanner.setTorch(enabled);
     }
 
     function handleScanned(text) {
@@ -471,6 +511,10 @@
             return;
         }
         scanner = result;
+        showCameraTools(result);
+        hintTimer = setTimeout(() => {
+            elements.hint.hidden = false;
+        }, SYNC.SCAN_HINT_MS);
         updateScanButton();
     }
 
@@ -577,6 +621,8 @@
         });
         elements.sendFile.addEventListener('click', () => ServiceProgram.pending.run(elements.sendFile, () => runSendAction(shareDataFile)));
         elements.scan.addEventListener('click', () => ServiceProgram.pending.run(elements.scan, toggleScan));
+        elements.zoom.addEventListener('input', changeZoom);
+        elements.torch.addEventListener('click', toggleTorch);
         elements.upload.addEventListener('click', () => elements.file.click());
         elements.file.addEventListener('change', () => ServiceProgram.pending.run(elements.upload, () => readFile(elements.file.files[0])));
         elements.read.addEventListener('click', readPasted);
@@ -611,6 +657,12 @@
             sendFile: dialog.querySelector('#sync-send-file'),
             camera: dialog.querySelector('#sync-camera'),
             video: dialog.querySelector('#sync-video'),
+            tools: dialog.querySelector('#sync-camera-tools'),
+            zoomField: dialog.querySelector('#sync-zoom-field'),
+            zoom: dialog.querySelector('#sync-zoom'),
+            zoomValue: dialog.querySelector('#sync-zoom-value'),
+            torch: dialog.querySelector('#sync-torch'),
+            hint: dialog.querySelector('#sync-scan-hint'),
             scan: dialog.querySelector('#sync-scan'),
             upload: dialog.querySelector('#sync-upload'),
             file: dialog.querySelector('#sync-file'),
