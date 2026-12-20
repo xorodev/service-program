@@ -10,7 +10,7 @@
     const { CameraFailure, ImageStatus } = qrScanner;
 
     const UPDATE_WAIT_MS = 3000;
-    const TABS = Object.freeze({ SEND: 'send', RECEIVE: 'receive' });
+    const TABS = Object.freeze({ SEND: 'send', RECEIVE: 'receive', DIRECT: 'direct' });
     const SENT_CODES_KEY = 'sentCodes';
     const DATA_FILE_TYPE = 'application/octet-stream';
     const BORDER_LABELS = Object.freeze({
@@ -78,6 +78,7 @@
     let lastRejected = '';
     let pending = null;
     let busy = false;
+    let directPanel = null;
 
     function template() {
         return `
@@ -93,6 +94,7 @@
                 <div class="sync-tabs" role="tablist" aria-label="Modo de sincronización">
                     <button type="button" role="tab" id="sync-tab-send" data-sync-tab="send" aria-controls="sync-panel-send" aria-selected="true">Enviar</button>
                     <button type="button" role="tab" id="sync-tab-receive" data-sync-tab="receive" aria-controls="sync-panel-receive" aria-selected="false" tabindex="-1">Recibir</button>
+                    <button type="button" role="tab" id="sync-tab-direct" data-sync-tab="direct" aria-controls="sync-panel-direct" aria-selected="false" tabindex="-1" title="Conexión directa entre dispositivos">Conexión directa</button>
                 </div>
                 <section id="sync-panel-send" role="tabpanel" aria-labelledby="sync-tab-send" class="sync-panel">
                     <p class="sync-lead">En el otro dispositivo abra la página, toque «Sincronizar con otro dispositivo», elija «Recibir» y escanee este código QR. Suba el brillo de esta pantalla al máximo para que se lea mejor.</p>
@@ -140,7 +142,8 @@
                         </div>
                     </div>
                 </section>
-                <p class="sync-notice" role="note"><strong>El código QR no incluye el logotipo personalizado ni el color de borde tomado de él.</strong> Para transferirlos, utilice «Archivo con logotipo»; el archivo va cifrado y solo se abre con el código QR. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p>
+                <section id="sync-panel-direct" role="tabpanel" aria-labelledby="sync-tab-direct" class="sync-panel" hidden></section>
+                <p id="sync-notice" class="sync-notice" role="note"><strong>El código QR no incluye el logotipo personalizado ni el color de borde tomado de él.</strong> Para transferirlos, utilice «Archivo con logotipo»; el archivo va cifrado y solo se abre con el código QR. Todo lo demás sí se transfiere: Título, Fecha, Tema, Orden, Nombres y Ajustes del Círculo.</p>
                 <div id="sync-status" class="report-status" role="status" aria-live="polite" hidden></div>
             </div>
         </form>`;
@@ -181,7 +184,7 @@
         return FIELDS.filter(field => !isOmitted(values[field.id]) && isValidValue(values[field.id])).length;
     }
 
-    function renderSummary(data, awaitingFile) {
+    function renderSummary(data, awaitingFile, target = elements.summary) {
         const rows = [
             ['Título:', data.title],
             ['Fecha:', formatLongDate(data.date)],
@@ -193,7 +196,7 @@
         } else if (awaitingFile) {
             rows.push(MEDIA_PENDING_ROW);
         }
-        elements.summary.replaceChildren(...rows.flatMap(([label, value]) => {
+        target.replaceChildren(...rows.flatMap(([label, value]) => {
             const term = document.createElement('dt');
             term.textContent = label;
             const detail = document.createElement('dd');
@@ -418,6 +421,16 @@
         });
     }
 
+    async function validateIncoming(candidate) {
+        const clean = options.sanitize(candidate);
+        if (clean === null || !(await isLogoUsable(clean.logo ?? null))) return null;
+        return clean;
+    }
+
+    function applyDirect(clean) {
+        return options.onApply(clean);
+    }
+
     async function readDataFile(file) {
         if (file.size > SYNC.MAX_DATA_FILE_BYTES) {
             showMessage('error', FILE_MESSAGES[Status.DAMAGED]);
@@ -556,6 +569,7 @@
 
     function setTab(name) {
         stopScan();
+        if (name !== TABS.DIRECT) directPanel?.stopCamera();
         discardPending();
         hideStatus();
         elements.tabs.forEach(tab => {
@@ -565,6 +579,8 @@
         });
         elements.sendPanel.hidden = name !== TABS.SEND;
         elements.receivePanel.hidden = name !== TABS.RECEIVE;
+        elements.directPanel.hidden = name !== TABS.DIRECT;
+        elements.notice.hidden = name === TABS.DIRECT;
         if (name === TABS.SEND) renderCode();
     }
 
@@ -584,6 +600,7 @@
 
     function handleClose() {
         stopScan();
+        directPanel?.reset();
         discardPending();
         hideStatus();
         elements.paste.value = '';
@@ -595,13 +612,14 @@
 
     function handleTabKeys(event) {
         if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        const names = elements.tabs.map(tab => tab.dataset.syncTab);
+        const visible = elements.tabs.filter(tab => !tab.hidden);
+        const names = visible.map(tab => tab.dataset.syncTab);
         const current = names.indexOf(event.target.dataset.syncTab);
         if (current < 0) return;
         event.preventDefault();
         const next = (current + (event.key === 'ArrowRight' ? 1 : -1) + names.length) % names.length;
         setTab(names[next]);
-        elements.tabs[next].focus();
+        visible[next].focus();
     }
 
     function bind(openButton) {
@@ -633,6 +651,23 @@
         });
     }
 
+    function mountDirectPanel() {
+        const panel = ServiceProgram.directSyncPanel;
+        const supported = Boolean(panel) && Boolean(ServiceProgram.directSync?.isSupported());
+        elements.tabs.find(tab => tab.dataset.syncTab === TABS.DIRECT).hidden = !supported;
+        if (!supported) return;
+        directPanel = panel.mount(elements.directPanel, {
+            showStatus,
+            hideStatus,
+            renderSummary: (target, data) => renderSummary(data, false, target),
+            validate: validateIncoming,
+            apply: applyDirect,
+            getFullData: () => options.getFullData(),
+            cameraMessage: reason => CAMERA_MESSAGES[reason],
+            activate: () => setTab(TABS.DIRECT)
+        });
+    }
+
     function init(config) {
         const openButton = document.getElementById('btn-sync');
         if (typeof HTMLDialogElement === 'undefined' || !qrCode.isAvailable()) {
@@ -651,6 +686,8 @@
             tabs: [...dialog.querySelectorAll('[data-sync-tab]')],
             sendPanel: dialog.querySelector('#sync-panel-send'),
             receivePanel: dialog.querySelector('#sync-panel-receive'),
+            directPanel: dialog.querySelector('#sync-panel-direct'),
+            notice: dialog.querySelector('#sync-notice'),
             qrBox: dialog.querySelector('#sync-qr-box'),
             meta: dialog.querySelector('#sync-qr-meta'),
             sendButtons: [...dialog.querySelectorAll('[data-sync-action]')],
@@ -675,6 +712,7 @@
             status: dialog.querySelector('#sync-status')
         };
         elements.sendFile.hidden = !syncCodec.canEncrypt();
+        mountDirectPanel();
         bind(openButton);
     }
 
