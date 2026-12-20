@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { FIELDS, MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT } = ServiceProgram.programConfig;
+    const { FIELDS, MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT, PRESET_LABELS } = ServiceProgram.programConfig;
     const { sanitizeValue, valueLength, stripDisallowed, filterTyping, isOmitted } = ServiceProgram.textUtils;
 
     const INPUT_CLASS = 'w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500 transition-all';
@@ -102,7 +102,7 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'preset-btn';
-            button.textContent = preset;
+            button.textContent = PRESET_LABELS[preset] ?? preset;
             button.setAttribute('aria-pressed', 'false');
             button.addEventListener('mousedown', event => event.preventDefault());
             button.addEventListener('click', () => {

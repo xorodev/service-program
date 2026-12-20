@@ -59,7 +59,7 @@
     text-wrap: balance;
 }
 
-.theme-item .theme-val[data-pending] {
+.theme-item .theme-val[data-value-pending] {
     font-style: italic;
     opacity: 0.55;
 }

@@ -22,6 +22,7 @@
     }
 
     function sanitizeValue(raw) {
+        if (String(raw).trim() === PENDING_VALUE) return PENDING_VALUE;
         return Array.from(filterTyping(raw).trim()).slice(0, MAX_VALUE_LENGTH).join('').trim();
     }
 
