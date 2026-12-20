@@ -1,9 +1,10 @@
 'use strict';
 
-const SHELL_CACHE = 'service-program-shell-v12';
+const SHELL_CACHE = 'service-program-shell-v13';
 const FONT_CACHE = 'service-program-fonts-v1';
 const KNOWN_CACHES = [SHELL_CACHE, FONT_CACHE];
 const PANEL_PAYLOAD_PATH = '/assets/app.dat';
+const NOT_FOUND_PATH = '/404.html';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const EXTRA_ASSETS = ['assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png', 'js/vendor/jsQR.min.js'];
 const LOCAL_ASSET_PATTERN = /(?:src|href)="((?!https?:|\/\/|#|data:)[^"]+\.(?:js|css|svg|png|jpg|webmanifest))"/g;
@@ -112,7 +113,7 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    if (url.origin !== self.location.origin || url.searchParams.has('connection-check') || url.pathname.endsWith(PANEL_PAYLOAD_PATH)) return;
+    if (url.origin !== self.location.origin || url.searchParams.has('connection-check') || url.pathname.endsWith(PANEL_PAYLOAD_PATH) || url.pathname.endsWith(NOT_FOUND_PATH)) return;
     event.respondWith(appResponse(request));
 });
 // Created by: @xorodev (CipherCoreDev). 2026
