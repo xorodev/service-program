@@ -25,6 +25,7 @@
 .sp-gate .sp-gate-status{min-height:18px;margin:8px 0 0;color:#f87171;font-size:12px;font-weight:600}
 .sp-gate .sp-gate-status[data-tone=ok]{color:#4ade80}
 .sp-gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.sp-gate-actions[data-single]{grid-template-columns:1fr}
 .sp-gate button{min-height:42px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:#0f172a;color:#f1f5f9;font:inherit;cursor:pointer}
 .sp-gate button[data-primary]{background:#d4af37;border-color:#d4af37;color:#0f172a;font-weight:700}
 .sp-gate button[disabled],.sp-gate input[disabled]{opacity:.5;cursor:not-allowed}
@@ -65,6 +66,42 @@
         fill();
         Promise.resolve(ServiceProgram.lastUpdate?.settled()).then(fill);
         return credits;
+    }
+
+    function showOffline() {
+        const style = document.createElement('style');
+        style.textContent = STYLE;
+        const title = document.createElement('h2');
+        title.textContent = '¡Sin conexión!';
+        const description = document.createElement('p');
+        description.textContent = 'Se necesita conexión a internet para abrir el panel de soporte. Conéctese e inténtelo de nuevo...';
+        const accept = document.createElement('button');
+        accept.type = 'button';
+        accept.setAttribute('data-primary', '');
+        accept.textContent = 'Entendido';
+        const actions = document.createElement('div');
+        actions.className = 'sp-gate-actions';
+        actions.dataset.single = '';
+        actions.append(accept);
+        const box = document.createElement('div');
+        box.className = 'sp-gate-box';
+        box.append(title, description, actions);
+        const overlay = document.createElement('div');
+        overlay.className = 'sp-gate';
+        overlay.setAttribute('role', 'alertdialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Sin conexión');
+        overlay.append(box, createCredits());
+        document.head.append(style);
+        document.body.append(overlay);
+        accept.focus();
+        return new Promise(resolve => {
+            accept.addEventListener('click', () => {
+                overlay.remove();
+                style.remove();
+                resolve();
+            });
+        });
     }
 
     function createPrompt() {
@@ -196,7 +233,13 @@
     async function unlock(token) {
         if (!window.crypto || !window.crypto.subtle) throw new Error('Crypto unavailable');
         const tokenBytes = fromBase64Url(token);
-        const response = await fetch(PAYLOAD_URL, { cache: 'no-store' });
+        let response;
+        try {
+            response = await fetch(PAYLOAD_URL, { cache: 'no-store' });
+        } catch {
+            await showOffline();
+            return CANCELLED;
+        }
         if (!response.ok) throw new Error('Payload unavailable');
         const packed = fromBase64Url((await response.text()).trim());
         const plain = await requestPlain(tokenBytes, packed);

@@ -1,6 +1,6 @@
 'use strict';
 
-const SHELL_CACHE = 'service-program-shell-v11';
+const SHELL_CACHE = 'service-program-shell-v12';
 const FONT_CACHE = 'service-program-fonts-v1';
 const KNOWN_CACHES = [SHELL_CACHE, FONT_CACHE];
 const PANEL_PAYLOAD_PATH = '/assets/app.dat';
