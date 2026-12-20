@@ -18,8 +18,8 @@
         html { min-height: 100%; background: #0f172a; }
         body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 24px 16px; background: radial-gradient(900px 600px at 50% 25%, #16213a, #0f172a 70%); color: #e2e8f0; font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
         main { width: min(440px, 100%); display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 24px 32px; border: 1px solid rgba(212, 175, 55, .35); border-radius: 24px; background: rgba(15, 23, 42, .82); box-shadow: 0 24px 60px rgba(2, 6, 23, .55); }
-        .emblem { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(212, 175, 55, .55); background: rgba(212, 175, 55, .08); }
-        .emblem svg { width: 32px; height: 32px; fill: none; stroke: #d4af37; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .emblem { width: 84px; height: 84px; display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(212, 175, 55, .55); background: radial-gradient(circle at 50% 35%, rgba(212, 175, 55, .22), rgba(212, 175, 55, .05) 70%); box-shadow: 0 0 0 8px rgba(212, 175, 55, .06), 0 0 32px rgba(212, 175, 55, .18); }
+        .emblem svg { width: 46px; height: 46px; fill: none; stroke: #d4af37; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         .code { font-family: Cinzel, Georgia, serif; font-size: 72px; font-weight: 900; line-height: 1; letter-spacing: .08em; text-indent: .08em; color: #d4af37; }
         .divider { width: 96px; height: 2px; border-radius: 999px; background: linear-gradient(90deg, transparent, #d4af37, transparent); }
         h1 { font-size: 20px; font-weight: 700; letter-spacing: .04em; color: #f8fafc; }
@@ -37,7 +37,7 @@
 <body>
     <main role="main">
         <div class="emblem">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"></path><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"></path><path d="M8 2v3"></path><path d="M2 8h3"></path><path d="M16 19v3"></path><path d="M19 16h3"></path></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="M21 21l-4.6-4.6"></path><path d="M8.5 8.5l5 5"></path><path d="M13.5 8.5l-5 5"></path></svg>
         </div>
         <div class="code" aria-hidden="true">404</div>
         <div class="divider"></div>
