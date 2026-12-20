@@ -3194,19 +3194,31 @@ html.sync-open {
     cursor: progress;
     opacity: 0.8;
     pointer-events: none;
+    -webkit-text-fill-color: transparent;
+}
+
+[data-pending] svg {
+    visibility: hidden;
 }
 
 [data-pending]::after {
     content: "";
     position: absolute;
     top: 50%;
-    right: 14px;
-    width: 14px;
-    height: 14px;
-    margin-top: -7px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 999px;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+    [data-pending]::after {
+        border-color: color-mix(in srgb, currentColor 28%, transparent);
+        border-top-color: currentColor;
+    }
 }
 
 @media (prefers-reduced-motion: no-preference) {

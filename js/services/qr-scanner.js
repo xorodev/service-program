@@ -52,13 +52,12 @@
         return nativeDetector;
     }
 
-    async function detectNative(source) {
-        const detector = await getNativeDetector();
-        if (detector === null) return null;
+    async function detectNative(detector, source) {
         try {
             const codes = await detector.detect(source);
             return codes.length ? codes[0].rawValue : null;
         } catch (error) {
+            nativeDetector = null;
             return null;
         }
     }
@@ -98,7 +97,7 @@
         let stream = null;
         try {
             stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
                 audio: false
             });
             video.srcObject = stream;
@@ -125,7 +124,8 @@
             busy = true;
             lastScan = time;
             try {
-                const text = (await detectNative(video)) ?? detectFrame(video, canvas, context);
+                const detector = await getNativeDetector();
+                const text = detector === null ? detectFrame(video, canvas, context) : await detectNative(detector, video);
                 if (active && text !== null) onCode(text);
             } finally {
                 busy = false;
@@ -176,7 +176,8 @@
             canvas.height = height;
             const context = canvas.getContext('2d', { willReadFrequently: true });
             context.drawImage(image, 0, 0, width, height);
-            const nativeText = await detectNative(canvas);
+            const detector = await getNativeDetector();
+            const nativeText = detector === null ? null : await detectNative(detector, canvas);
             if (nativeText !== null) return { status: ImageStatus.OK, text: nativeText };
             const found = jsQR(context.getImageData(0, 0, width, height).data, width, height, { inversionAttempts: 'attemptBoth' });
             return found ? { status: ImageStatus.OK, text: found.data } : { status: ImageStatus.EMPTY, text: null };
