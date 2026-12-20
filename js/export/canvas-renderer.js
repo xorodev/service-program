@@ -220,6 +220,7 @@
         ctx.save();
         ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
         ctx.fillStyle = style.color;
+        ctx.globalAlpha = Number.parseFloat(style.opacity) || 1;
         ctx.textBaseline = 'alphabetic';
         ctx.textAlign = 'left';
         const letterSpacing = style.letterSpacing === 'normal' ? 0 : toPx(style.letterSpacing);

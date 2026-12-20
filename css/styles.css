@@ -59,6 +59,11 @@
     text-wrap: balance;
 }
 
+.theme-item .theme-val[data-pending] {
+    font-style: italic;
+    opacity: 0.55;
+}
+
 @container (max-width: 340px) {
     .theme-item {
         flex-wrap: wrap;

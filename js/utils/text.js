@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT, OMIT_VALUE, MIN_TITLE_LENGTH, MAX_TITLE_LENGTH, DEFAULT_TITLE } = ServiceProgram.programConfig;
+    const { MIN_VALUE_LENGTH, MAX_VALUE_LENGTH, PLACEHOLDER_TEXT, OMIT_VALUE, PENDING_VALUE, MIN_TITLE_LENGTH, MAX_TITLE_LENGTH, DEFAULT_TITLE } = ServiceProgram.programConfig;
     const DISALLOWED_CHARACTERS = /[^\p{L}\p{M}.,\s]/gu;
     const INVISIBLE_CONTROLS = /[\p{Cc}\p{Cf}\p{Co}\p{Cs}]/gu;
     const EMOJI_JOINERS = /[\u200D\u{E0020}-\u{E007F}]/u;
@@ -64,10 +64,14 @@
         return value === OMIT_VALUE;
     }
 
+    function isPending(value) {
+        return value === PENDING_VALUE;
+    }
+
     function displayValue(value) {
         return isValidValue(value) ? value : PLACEHOLDER_TEXT;
     }
 
-    ServiceProgram.textUtils = Object.freeze({ valueLength, stripDisallowed, filterTyping, sanitizeValue, isValidValue, isOmitted, displayValue, splitGraphemes, titleLength, filterTitleTyping, clampTitle, sanitizeTitle, isValidTitle, effectiveTitle });
+    ServiceProgram.textUtils = Object.freeze({ valueLength, stripDisallowed, filterTyping, sanitizeValue, isValidValue, isOmitted, isPending, displayValue, splitGraphemes, titleLength, filterTitleTyping, clampTitle, sanitizeTitle, isValidTitle, effectiveTitle });
 })();
 // Created by: @xorodev (CipherCoreDev). 2026

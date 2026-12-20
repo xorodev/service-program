@@ -2,7 +2,7 @@
     'use strict';
 
     const { FIELDS, FOOTER } = ServiceProgram.programConfig;
-    const { displayValue, isOmitted } = ServiceProgram.textUtils;
+    const { displayValue, isOmitted, isPending } = ServiceProgram.textUtils;
     const { formatLongDate } = ServiceProgram.dateUtils;
 
     const card = document.getElementById('program-card');
@@ -38,7 +38,9 @@
     }
 
     function renderValue(id, value) {
-        valueElements.get(id).textContent = displayValue(value);
+        const element = valueElements.get(id);
+        element.textContent = displayValue(value);
+        element.toggleAttribute('data-pending', isPending(value));
         rowElements.get(id).hidden = isOmitted(value);
     }
 

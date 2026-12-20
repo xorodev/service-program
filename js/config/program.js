@@ -6,7 +6,7 @@
     const LEADER = 'Líder';
     const MASTER_OF_CEREMONIES = 'Maestro de Ceremonía';
     const EVERYONE = 'Todos';
-    const TO_BE_DEFINED = 'Pendiente...';
+    const TO_BE_DEFINED = '(Pendiente...)';
     const OMIT = 'Omitir';
 
     const COMMON_PRESETS = [LEADER, MASTER_OF_CEREMONIES];
@@ -104,6 +104,7 @@
         STORAGE_KEY: 'service-program:v2',
         PLACEHOLDER_TEXT: 'Ingrese el nombre aquí...',
         OMIT_VALUE: OMIT,
+        PENDING_VALUE: TO_BE_DEFINED,
         MIN_VALUE_LENGTH: 3,
         MAX_VALUE_LENGTH: 30,
         DEFAULT_TITLE: 'Programa de Culto',
