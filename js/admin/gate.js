@@ -6,6 +6,9 @@
     const PAYLOAD_URL = 'assets/app.dat';
     const SALT_BYTES = 16;
     const IV_BYTES = 12;
+    const LINK_CHECK_BYTES = 16;
+    const LINK_CHECK_LABEL = 'sp-link-check';
+    const NOT_FOUND_PAGE = '404.html';
     const KDF_ITERATIONS = 600000;
     const MAX_ATTEMPTS = 5;
     const RETRY_DELAY_MS = 1500;
@@ -14,6 +17,7 @@
     const OPENED = 'opened';
     const CANCELLED = 'cancelled';
     const REJECTED = 'rejected';
+    const UNKNOWN = 'unknown';
     const STYLE = `
 .sp-gate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:20px;background:#060a13;color:#e2e8f0;font:14px/1.5 Montserrat,system-ui,sans-serif}
 .sp-gate *{box-sizing:border-box}
@@ -46,6 +50,25 @@
 
     function backToStart() {
         window.location.replace(baseAddress());
+    }
+
+    function showNotFound() {
+        window.location.replace(new URL(NOT_FOUND_PAGE, window.location.href).href);
+    }
+
+    async function matchesLink(tokenBytes, packed) {
+        const label = new TextEncoder().encode(LINK_CHECK_LABEL);
+        const input = new Uint8Array(label.length + tokenBytes.length);
+        input.set(label);
+        input.set(tokenBytes, label.length);
+        const expected = new Uint8Array(await window.crypto.subtle.digest('SHA-256', input)).slice(0, LINK_CHECK_BYTES);
+        const actual = packed.slice(0, LINK_CHECK_BYTES);
+        if (actual.length !== LINK_CHECK_BYTES) return false;
+        let difference = 0;
+        expected.forEach((byte, index) => {
+            difference |= byte ^ actual[index];
+        });
+        return difference === 0;
     }
 
     function wait(ms) {
@@ -241,7 +264,9 @@
             return CANCELLED;
         }
         if (!response.ok) throw new Error('Payload unavailable');
-        const packed = fromBase64Url((await response.text()).trim());
+        const stored = fromBase64Url((await response.text()).trim());
+        if (!(await matchesLink(tokenBytes, stored))) return UNKNOWN;
+        const packed = stored.slice(LINK_CHECK_BYTES);
         const plain = await requestPlain(tokenBytes, packed);
         if (plain === null) return CANCELLED;
         if (plain === false) return REJECTED;
@@ -256,13 +281,18 @@
         const match = HASH_PATTERN.exec(window.location.hash);
         window.history.replaceState(null, '', baseAddress());
         if (!match) {
-            backToStart();
+            showNotFound();
             return;
         }
         opening = true;
         unlock(match[1])
             .then(outcome => {
                 if (outcome === OPENED) return;
+                if (outcome === UNKNOWN) {
+                    logRejected();
+                    showNotFound();
+                    return;
+                }
                 if (outcome === REJECTED) logRejected();
                 backToStart();
             })

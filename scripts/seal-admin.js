@@ -9,6 +9,8 @@ const tokenPath = path.join(root, 'admin-src', 'token.txt');
 const KEY_BYTES = 32;
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
+const LINK_CHECK_BYTES = 16;
+const LINK_CHECK_LABEL = 'sp-link-check';
 const KDF_ITERATIONS = 600000;
 const MIN_PASSWORD_LENGTH = 7;
 const RECOMMENDED_PASSWORD_LENGTH = 12;
@@ -17,6 +19,10 @@ const SITE_URL = 'https://xorodev.github.io/service-program/';
 
 function toBase64Url(buffer) {
     return buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function linkCheck(tokenBytes) {
+    return crypto.createHash('sha256').update(LINK_CHECK_LABEL).update(tokenBytes).digest().subarray(0, LINK_CHECK_BYTES);
 }
 
 function readToken() {
@@ -71,7 +77,7 @@ async function main() {
     const key = crypto.pbkdf2Sync(password, Buffer.concat([salt, tokenBytes]), KDF_ITERATIONS, KEY_BYTES, 'sha256');
     const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
     const encrypted = Buffer.concat([cipher.update(fs.readFileSync(sourcePath, 'utf8'), 'utf8'), cipher.final()]);
-    const packed = Buffer.concat([salt, iv, encrypted, cipher.getAuthTag()]);
+    const packed = Buffer.concat([linkCheck(tokenBytes), salt, iv, encrypted, cipher.getAuthTag()]);
 
     fs.writeFileSync(payloadPath, toBase64Url(packed));
     fs.writeFileSync(tokenPath, `${token}\n`);
