@@ -1,7 +1,7 @@
 (() => {
     'use strict';
 
-    const { SCAN_INTERVAL_MS, SCAN_MAX_PX, IMAGE_MAX_PX, MAX_IMAGE_BYTES } = ServiceProgram.programConfig.SYNC;
+    const { SCAN_INTERVAL_MS, SCAN_BACKUP_EVERY, SCAN_MAX_PX, IMAGE_MAX_PX, MAX_IMAGE_BYTES } = ServiceProgram.programConfig.SYNC;
 
     const CameraFailure = Object.freeze({ UNSUPPORTED: 'unsupported', DENIED: 'denied', NOT_FOUND: 'not-found', FAILED: 'failed' });
     const ImageStatus = Object.freeze({ OK: 'ok', INVALID: 'invalid', EMPTY: 'empty' });
@@ -115,6 +115,7 @@
         const context = canvas.getContext('2d', { willReadFrequently: true });
         let active = true;
         let busy = false;
+        let misses = 0;
         let frame = 0;
         let lastScan = 0;
         const tick = async time => {
@@ -125,7 +126,12 @@
             lastScan = time;
             try {
                 const detector = await getNativeDetector();
-                const text = detector === null ? detectFrame(video, canvas, context) : await detectNative(detector, video);
+                let text = null;
+                if (detector !== null) {
+                    text = await detectNative(detector, video);
+                    misses += 1;
+                }
+                if (text === null && (detector === null || misses % SCAN_BACKUP_EVERY === 0)) text = detectFrame(video, canvas, context);
                 if (active && text !== null) onCode(text);
             } finally {
                 busy = false;
