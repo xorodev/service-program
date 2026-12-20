@@ -31,6 +31,7 @@
         [Outcome.FAILED]: ['error', 'No se pudieron aplicar los datos', 'El otro dispositivo no pudo aplicarlos. Inténtelo de nuevo...']
     });
     const UNSUPPORTED = ['Conexión directa no disponible', 'Este navegador no permite la conexión directa entre dispositivos. Utilice «Enviar» y «Recibir».'];
+    const OFFLINE_STATUS = ['¡Se perdió la conexión de red!', 'Sin red, los dispositivos no pueden encontrarse entre sí. Vuelva a conectarse a la red Wi-Fi o al cable e inténtelo de nuevo...'];
     const INCOMING = ['¡El otro dispositivo quiere enviarle datos!', 'Revise el resumen y decida si desea reemplazar los datos de este dispositivo.'];
 
     const icon = paths => `<svg class="icon w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
@@ -63,6 +64,10 @@
         return `
         <section class="direct-view" data-view="start">
             <p class="sync-lead">Conecte dos dispositivos (celular, tableta o computadora) para pasar todos los datos y el logotipo, sin cargar nada a internet. Ambos deben estar en la misma red Wi-Fi, o unidos por cable con «Anclaje USB» o «Compartir internet por USB».</p>
+            <div class="remote-offline" role="status" data-slot="offline" hidden>
+                <svg class="icon w-5 h-5" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4-2.4"></path><path d="M10 5.1a15 15 0 0 1 12 3.7"></path><path d="M5 12.9a10 10 0 0 1 3-1.9"></path><path d="M13 10.2a10 10 0 0 1 6 2.7"></path><path d="M8.5 16.4a5 5 0 0 1 7 0"></path><path d="M12 20h.01"></path><path d="M3 3l18 18"></path></svg>
+                <p><strong>¡Sin conexión de red!</strong> No se podrá crear ni unir ninguna conexión hasta que este dispositivo vuelva a tener red, porque los dos dispositivos necesitan encontrarse entre sí, ya sea en la misma red Wi-Fi o unidos por cable con «Anclaje USB». Revise su conexión y se habilitarán los botones automáticamente...</p>
+            </div>
             <div class="direct-pair">
                 <button type="button" class="report-send report-send--mail" data-direct="host">${ICONS.link}<span>Crear conexión aquí</span></button>
                 <button type="button" class="report-send report-send--sms" data-direct="join">${ICONS.join}<span>Unirme a otro dispositivo</span></button>
@@ -273,7 +278,31 @@
         context.showStatus('success', 'Datos rechazados', 'No se cambió nada en este dispositivo.');
     }
 
+    function paintConnection() {
+        const online = navigator.onLine;
+        slot('offline').hidden = online;
+        root.querySelectorAll('[data-direct="host"], [data-direct="join"]').forEach(button => {
+            button.disabled = !online;
+        });
+    }
+
+    function blockedOffline() {
+        if (navigator.onLine) return false;
+        paintConnection();
+        context.showStatus('error', ...OFFLINE_STATUS);
+        return true;
+    }
+
+    function onConnectionChange() {
+        paintConnection();
+        const pairing = !root.querySelector('[data-view="host"]').hidden || !root.querySelector('[data-view="join"]').hidden;
+        if (!pairing) return;
+        if (navigator.onLine) context.hideStatus();
+        else context.showStatus('error', ...OFFLINE_STATUS);
+    }
+
     async function startHost() {
+        if (blockedOffline()) return;
         context.hideStatus();
         slot('host-code').value = 'Generando el código...';
         showView('host');
@@ -296,11 +325,13 @@
     }
 
     function showJoin() {
+        if (blockedOffline()) return;
         context.hideStatus();
         showView('join');
     }
 
     async function acceptAnswer() {
+        if (blockedOffline()) return;
         const text = slot('answer-input').value;
         if (!text.trim()) {
             context.showStatus('error', 'Falta el código de respuesta', 'Escanee o pegue primero el código que le muestra el otro dispositivo.');
@@ -316,6 +347,7 @@
     }
 
     async function joinNow() {
+        if (blockedOffline()) return;
         const text = slot('offer-input').value;
         if (!text.trim()) {
             context.showStatus('error', 'Falta el código de conexión', 'Escanee el código QR del otro dispositivo o pegue su código.');
@@ -436,6 +468,9 @@
         root.innerHTML = template();
         bind();
         showView('start');
+        paintConnection();
+        window.addEventListener('online', onConnectionChange);
+        window.addEventListener('offline', onConnectionChange);
         return Object.freeze({ stopCamera, reset: resetAll });
     }
 
