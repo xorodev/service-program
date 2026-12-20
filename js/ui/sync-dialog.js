@@ -119,7 +119,7 @@
                         </label>
                         <button type="button" id="sync-torch" class="sync-torch" aria-pressed="false" hidden>${ICONS.torch}<span>Linterna</span></button>
                     </div>
-                    <p id="sync-scan-hint" class="sync-lead" hidden>¿No se lee? Suba el brillo de la pantalla del otro dispositivo, acerque o aleje el celular hasta ver el código nítido dentro del marco y use el zoom. También puede subir una captura del código o pegarlo.</p>
+                    <p id="sync-scan-hint" class="sync-lead" hidden>¿No se lee? Suba el brillo de la pantalla del otro dispositivo, acerque o aleje el celular hasta ver el código QR nítido dentro del marco y utilice el zoom. También puede subir una captura del código QR o pegarlo en «Pegar código QR».</p>
                     <div class="sync-actions">
                         <button type="button" id="sync-scan" class="report-send report-send--mail">${ICONS.camera}<span>${SCAN_LABELS.idle}</span></button>
                         <button type="button" id="sync-upload" class="report-send report-send--sms">${ICONS.image}<span>Subir imagen o archivo</span></button>
