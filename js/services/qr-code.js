@@ -3,7 +3,7 @@
 
     const { SYNC } = ServiceProgram.programConfig;
     const { MAX_MODULES, QUIET_MODULES } = SYNC;
-    const LEVELS = ['M', 'L'];
+    const LEVELS = ['L'];
     const BACKGROUND = '#ffffff';
     const FOREGROUND = '#000000';
     const FOOTER_LABEL_COLOR = '#475569';
