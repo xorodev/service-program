@@ -20,8 +20,9 @@ function toBase64Url(buffer) {
 }
 
 function readToken() {
-    const requested = process.argv.includes('--keep') && fs.existsSync(tokenPath) ? fs.readFileSync(tokenPath, 'utf8').trim() : null;
-    return requested || toBase64Url(crypto.randomBytes(KEY_BYTES));
+    const rotate = process.argv.includes('--rotate');
+    const saved = !rotate && fs.existsSync(tokenPath) ? fs.readFileSync(tokenPath, 'utf8').trim() : null;
+    return { token: saved || toBase64Url(crypto.randomBytes(KEY_BYTES)), renewed: !saved };
 }
 
 function promptHidden(question) {
@@ -60,7 +61,7 @@ async function readPassword() {
 }
 
 async function main() {
-    const token = readToken();
+    const { token, renewed } = readToken();
     const tokenBytes = Buffer.from(token.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
     if (tokenBytes.length !== KEY_BYTES) throw new Error('Invalid token');
     const password = (await readPassword()).normalize('NFC');
@@ -77,6 +78,7 @@ async function main() {
 
     console.log('Panel sealed: assets/app.dat');
     console.log(`Private address (keep it secret): ${SITE_URL}#!${token}`);
+    if (renewed) console.log('New private address generated: the previous one stops working and backups made with it can no longer be restored.');
     if (password.length < RECOMMENDED_PASSWORD_LENGTH) console.log(`Weak password: use ${RECOMMENDED_PASSWORD_LENGTH} or more characters.`);
 }
 
